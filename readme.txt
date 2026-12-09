@@ -1,25 +1,25 @@
-=== Online Forms — Customizable Payment, Contact, Quiz, Survey Form Builder - Jotform ===
+=== Online Form Builder by Jotform ===
 Contributors:       Jotform
 Tags:               forms, online contact form, custom form, wordpress form plugin, form builder 
 Requires at least:  5.3
 Requires PHP:       7.4
 Tested up to:       7.2
-Stable tag:         1.4.1
+Stable tag:         1.4.2
 License:            GNU General Public License v3
 License URI:        http://www.gnu.org/licenses/gpl.html
 
 Create and embed secure online forms in WordPress using Jotform’s drag-and-drop builder, with PCI and HIPAA compliance and full data-security support.
 
 == Description ==
-Jotform Online Embed Forms is the easiest way to create and embed professional, secure, and fully customizable online forms on your WordPress website all without coding!
+Online Form Builder by Jotform is the easiest way to create and embed professional, secure, and fully customizable online forms on your WordPress website all without coding!
 
 🟠 Jotform’s powerful drag-and-drop form builder lets you collect data, accept payments, and automate workflows in minutes. Whether you need contact forms, surveys, event registrations, or application forms, you can design and publish them instantly.
 
 🌍 With over 40 million users worldwide, Jotform is the most trusted online form solution for WordPress.
 
-= 💬 What does the Jotform Online Form plugin do? =
+= 💬 What does Online Form Builder by Jotform do? =
 
-The **Jotform Online Forms** plugin allows you to easily add responsive, customizable online forms to any page or post in WordPress.
+**Online Form Builder by Jotform** allows you to easily add responsive, customizable online forms to any page or post in WordPress.
 You can:
 - Build forms using Jotform’s no-code form builder.
 - Embed them in WordPress with just one click.
@@ -29,7 +29,7 @@ You can:
 = 🎥 Product demo videos =
 ▶️ [How to use Jotform WordPress Plugin](https://youtu.be/TF_YuKg9WHw?si=WhExJmq6nFtjfwmn)
 
-= 🚀 Why use Jotform Online Embed Forms on your WordPress site? =
+= 🚀 Why use Online Form Builder by Jotform on your WordPress site? =
 💡 **No coding required**: Build, customize, and publish forms instantly with our intuitive drag-and-drop interface. 
 📱 **Responsive & mobile-friendly**: Your forms automatically adjust to any screen size for the best user experience.
 🎨 **Custom branding**: Match your forms to your website’s design with custom logos, colors, and fonts.
@@ -37,7 +37,7 @@ You can:
 ⚡ **Instant notifications**: Get email or mobile push alerts the moment someone submits a form.
 🌍 **Global reach**: Create multilingual forms and reach users in any language.
 
-= 🚀 Top features of Jotform Online Embed Forms Plugin =
+= 🚀 Top features of Online Form Builder by Jotform =
 🟣 **10,000+ Free Form Templates**: Quickly build contact, registration, feedback, booking, payment, order, and application forms and more.
 🟣 **Drag-and-drop form builder**: Add, remove, and rearrange fields visually without any code.
 🟣 **240+ Integrations**: Connect forms with tools like Google Sheets, Slack, Zoom, HubSpot, Salesforce, and Mailchimp.
@@ -69,7 +69,7 @@ No matter what type of website you’re building, Jotform makes it easier than e
 *💡 Tip: Want to get started even faster? Explore our ready-made **form templates** for every industry from e-commerce to education, healthcare, and nonprofits. Choose a template, customize it with your branding, and embed it on your WordPress site in minutes.*
 
 ℹ️ **Need help?** Our friendly **24-7 support team** is always available to assist with anything related to your online forms, integrations, or account setup.
-🔍 **Discover more**: Learn all the features and capabilities of the **Jotform Online Forms Plugin** in our [detailed user guide](https://link.jotform.com/MLTgtLYauI).
+🔍 **Discover more**: Learn all the features and capabilities of **Online Form Builder by Jotform** in our [detailed user guide](https://link.jotform.com/MLTgtLYauI).
 
 = 💳 Secure Payments & Data Protection =
 Accept donations, sell products, and collect subscriptions through 40+ integrated payment gateways.
@@ -81,7 +81,7 @@ Accept donations, sell products, and collect subscriptions through 40+ integrate
 
 Your customers’ data stays safe, always. View the full list of Jotform’s online payment features [here](https://link.jotform.com/sULtXggoKi).
 
-= 👩‍💻 Who can benefit from Jotform Online Embed Forms? =
+= 👩‍💻 Who can benefit from Online Form Builder by Jotform? =
 🏢 *Small & medium businesses**: Collect leads, inquiries, and orders.
 🏫 *Educational institutions**: Create registration, feedback, and survey forms.
 🏥 *Healthcare professionals**: Collect patient information securely with HIPAA compliance.
@@ -159,6 +159,9 @@ If you have any additional questions or concerns regarding Jotform, please refer
 8. Use Jotform Inbox to check your form responses.
 
 == Changelog ==
+
+= 1.4.2 =
+* Renamed the plugin to Online Form Builder by Jotform.
 
 = 1.4.1 =
 * Update: Tested up to WordPress 7.2 and readme.txt file updated

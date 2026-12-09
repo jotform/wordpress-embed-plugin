@@ -1,9 +1,9 @@
 /**
- * Plugin Name:       Online Forms — Customizable Payment, Contact, Quiz, Survey Form Builder - Jotform
+ * Plugin Name:       Online Form Builder by Jotform
  * Description:       Create and embed secure online forms in WordPress using Jotform’s drag-and-drop builder, with PCI and HIPAA compliance and full data-security support.
  * Requires at least: 5.3
  * Requires PHP:      7.4
- * Version:           1.4.1
+ * Version:           1.4.2
  * Author:            Jotform
  * Author URI:        https://www.jotform.com
  * License:           GNU General Public License v3
@@ -49,10 +49,10 @@
         },
         getInfo : function() {
             return {
-                longname : "Jotform Online Forms",
+                longname : "Online Form Builder by Jotform",
                 author : 'Jotform',
                 authorurl : 'https://www.jotform.com',
-                version : "1.4.1"
+                version : "1.4.2"
             };
         }
     });
