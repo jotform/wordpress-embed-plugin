@@ -16,87 +16,18 @@ if (!defined('ABSPATH')) {
     exit(0);
 }
 
-class JotFormWPEmbed {
+define('JOTFORM_EMBED_VERSION', '1.4.2');
+define('JOTFORM_EMBED_FILE', __FILE__);
+define('JOTFORM_EMBED_PATH', plugin_dir_path(__FILE__));
 
-    public function __construct() {
-        /* Hook action to init */
-        add_action('init', array($this ,'addTinyMCEButton') );
-        add_shortcode('jotform', array($this, 'apiEmbedHandler'));
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-renderer.php';
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-shortcode.php';
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-classic-editor.php';
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-admin-notice.php';
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotformwpembed.php';
 
-        add_action('admin_notices', array($this, 'showNewPluginNotification'));
-        add_action('wp_ajax_jotform-ai-chatbot_dismiss_notice', array($this, 'dismissNewPluginNotification'));
-    }
-
-    public function showNewPluginNotification() {
-        if (!current_user_can('manage_options')) {
-            return;
-        }
-    
-        if (get_option('jotform-ai-chatbot_admin_notice_dismissed')) {
-            return;
-        }
-    
-        $plugin_slug = 'jotform-ai-chatbot';
-        $plugin_url = "plugin-install.php?tab=plugin-information&plugin=$plugin_slug&TB_iframe=true&width=600&height=550";
-    
-        ?>
-        <div class="notice notice-info is-dismissible" id="jotform-ai-chatbot-admin-notice">
-            <p>🚀 <strong>Meet Jotform AI Chatbot!</strong> Automate support, boost engagement & generate leads. No coding needed. <a href="<?php echo esc_url($plugin_url); ?>" class="thickbox">Try it now!</a> 🤖✨</p>    
-        </div>
-        <?php
-        
-        add_thickbox();
-
-        ?>
-        <script>
-        jQuery(document).on('click', '#jotform-ai-chatbot-admin-notice .notice-dismiss', function () {
-            jQuery.post(ajaxurl, {
-                action: 'jotform-ai-chatbot_dismiss_notice'
-            });
-        });
-        </script>
-        <?php
-    }
-
-    public function dismissNewPluginNotification() {
-        update_option('jotform-ai-chatbot_admin_notice_dismissed', true);
-        wp_die();
-    }
-
-    public function addTinyMCEButton() {
-        if ( ( current_user_can('edit_posts') || current_user_can('edit_pages') ) && get_user_option('rich_editing') ) {
-            add_filter("mce_external_plugins", array($this ,'addTinyMCEPlugin'));
-            add_filter('mce_buttons', array($this ,'registerFormPicker'));
-        }
-    }
-
-    public function registerFormPicker($buttons) {
-        wp_enqueue_script('jotform-wp-embed-fp-wrapper', plugins_url('jotform-wp-embed-fp-wrapper.js', __FILE__), [], "1.4.2", true);
-        array_push($buttons, "|", "JotFormWPEmbed");
-        return $buttons;
-    }
-
-    /* Load the TinyMCE plugin */
-    public function addTinyMCEPlugin($plugin_array) {
-        $plugin_array['JotFormWPEmbed'] = plugins_url('jotform-wp-embed.js', __FILE__ );
-        return $plugin_array;
-    }
-
-    public function replaceTags($matches)
-    {
-        $url = '//www.jotform.com/jsform/'.$matches["formID"].'?redirect=1';
-        // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
-        return '<script type="text/javascript" src="'.esc_url($url).'"></script>';
-    }
-
-    /*
-     * Reads form id returned from shortcode api and inserts form
-     */
-    public function apiEmbedHandler($args) {
-    	return isset($args['id']) && ctype_digit($args['id'])
-    		? $this->replaceTags(array('formID' => $args['id']))
-    		: '';
-    }
-}
+Jotform_Embed_Shortcode::register();
+Jotform_Embed_Classic_Editor::register();
+Jotform_Embed_Admin_Notice::register();
 
 $jotformwp = new JotFormWPEmbed();

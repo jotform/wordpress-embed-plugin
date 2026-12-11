@@ -1,0 +1,30 @@
+{
+  "name": "embed-form",
+  "private": true,
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "files": [
+    "build",
+    "includes",
+    "jotform-wp-embed-fp-wrapper.js",
+    "jotform-wp-embed.js",
+    "jotform-wp-embed.php",
+    "jotform.png",
+    "readme.txt",
+    "src",
+    "uninstall.php",
+    "webpack.config.js"
+  ],
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:js": "wp-scripts lint-js src webpack.config.js",
+    "format": "wp-scripts format src webpack.config.js",
+    "plugin-zip": "wp-scripts plugin-zip"
+  },
+  "devDependencies": {
+    "@wordpress/dom-ready": "^5.3.0",
+    "@wordpress/scripts": "^37.3.0"
+  }
+}
