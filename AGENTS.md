@@ -2,6 +2,17 @@
 
 Read `README.md` for repository layout, backward-compatibility requirements, and build instructions.
 
+## Required skill workflow
+
+At the start of every task in this repository, read and apply these files in order before changing anything:
+
+1. This file and `README.md`.
+2. [wordpress-router](.agents/skills/wordpress-router/SKILL.md): follow its procedure, which runs the triage below first and then routes the task using its [decision tree](.agents/skills/wordpress-router/references/decision-tree.md).
+3. [wp-project-triage](.agents/skills/wp-project-triage/SKILL.md): the detector the router runs from the repository root; use its report for tooling and test commands.
+4. [wp-plugin-development](.agents/skills/wp-plugin-development/SKILL.md): read it for any change to plugin code, assets, build, or packaging, along with the `references/` files for the area you touch.
+
+Then implement within the code conventions below and verify as the regression check section requires. When generic guidance in these skills conflicts with this file or `README.md`, this file and `README.md` win, including supported WordPress and PHP versions (`readme.txt`), structure, and backward compatibility.
+
 ## Code conventions
 
 - Prefer the simplest structure that makes the code easy to read. Do not introduce a class, abstraction layer, or dependency without a concrete need.
