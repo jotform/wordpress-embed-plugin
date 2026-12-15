@@ -21,7 +21,8 @@ class Jotform_Embed_Renderer {
 
     /**
      * @param string|int $formID Numeric Jotform form ID.
-     * @param array{host?: string} $args Optional settings: the Jotform host to embed from.
+     * @param array{host?: string, format?: string, title?: string, iframe_embed?: bool} $args Optional settings. The host must be a Jotform host or the connected
+     *                                   Enterprise domain; anything else falls back to www.jotform.com.
      * @return string Embed markup, or an empty string when the form ID is not numeric.
      */
     public static function render($formID, $args = array()) {
@@ -31,6 +32,18 @@ class Jotform_Embed_Renderer {
         }
 
         $host = self::resolveHost(isset($args['host']) ? $args['host'] : '');
+
+        // Blocks use an iframe so their preview and configured height work without executing scripts in React.
+        if (isset($args['format']) && $args['format'] === 'iframe') {
+            $title = isset($args['title']) ? $args['title'] : __('Jotform form', 'embed-form');
+            $url = 'https://' . $host . '/' . $formID;
+            if (!empty($args['iframe_embed'])) {
+                $url = add_query_arg('wpEmbedForm', '1', $url);
+                $url = add_query_arg('transparentBackground', '1', $url);
+            }
+            return '<iframe title="' . esc_attr($title) . '" src="' . esc_url($url) . '" style="display:block;width:100%;height:100%;border:0;" allowfullscreen></iframe>';
+        }
+
         $url = '//' . $host . '/jsform/' . $formID . '?redirect=1';
 
         // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript

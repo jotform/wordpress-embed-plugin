@@ -19,6 +19,29 @@ class Jotform_Embed_Connection {
         add_action('admin_post_' . self::DISCONNECT_ACTION, array(__CLASS__, 'disconnect'));
     }
 
+    public static function getClientConfig() {
+        return self::clientConfig();
+    }
+
+    /** Connection status for editors, without the administrator-only account details. */
+    public static function getStatus() {
+        $connection = Jotform_Embed_Token_Store::getConnection();
+        if ($connection === null) {
+            return array('connected' => false, 'needsReconnect' => false, 'workspaceURL' => '', 'createFormURL' => '');
+        }
+        $needsReconnect = !empty($connection['needsReconnect']);
+        if (!$needsReconnect && Jotform_Embed_Token_Store::getApiKey() === null) {
+            Jotform_Embed_Token_Store::markNeedsReconnect();
+            $needsReconnect = true;
+        }
+        return array(
+            'connected' => true,
+            'needsReconnect' => $needsReconnect,
+            'workspaceURL' => Jotform_Embed_Servers::workspaceURL($connection['host']),
+            'createFormURL' => self::createFormURL($connection),
+        );
+    }
+
     public static function registerRoutes() {
         register_rest_route(Jotform_Embed_REST::NAMESPACE_V1, '/connect/complete', array(
             'methods' => WP_REST_Server::CREATABLE,

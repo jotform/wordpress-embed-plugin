@@ -14,10 +14,11 @@ class Jotform_Embed_API_Client {
 
     /**
      * @param string $path API path such as /user/forms.
-     * @param array $query Query string parameters.
+     * @param array $query Query parameters for GET, or form fields for POST.
+     * @param string $method GET or POST.
      * @return mixed|WP_Error The response "content", or a WP_Error with a jotform_* code.
      */
-    public static function request($path, $query = array()) {
+    public static function request($path, $query = array(), $method = 'GET') {
         $connection = Jotform_Embed_Token_Store::getConnection();
         if ($connection === null) {
             return new WP_Error('jotform_not_connected');
@@ -32,7 +33,7 @@ class Jotform_Embed_API_Client {
             return new WP_Error('jotform_needs_reconnect');
         }
 
-        $response = self::get($connection['host'], $path, $apiKey, $query);
+        $response = self::send($connection['host'], $path, $apiKey, $query, $method);
         if (is_wp_error($response)) {
             return $response;
         }
@@ -41,7 +42,10 @@ class Jotform_Embed_API_Client {
             return new WP_Error('jotform_needs_reconnect');
         }
         if (!self::isSuccess($response)) {
-            return new WP_Error('jotform_api_error');
+            return new WP_Error('jotform_api_error', '', array(
+                'api_status' => $response['status'],
+                'api_response_code' => (int) ($response['body']['responseCode'] ?? 0),
+            ));
         }
         return $response['body']['content'];
     }
@@ -52,19 +56,31 @@ class Jotform_Embed_API_Client {
      * @return array{status: int, body: array|null}|WP_Error
      */
     public static function get($host, $path, $apiKey, $query = array()) {
+        return self::send($host, $path, $apiKey, $query, 'GET');
+    }
+
+    private static function send($host, $path, $apiKey, $query, $method) {
+        if (!in_array($method, array('GET', 'POST'), true)) {
+            return new WP_Error('jotform_api_error');
+        }
         $url = Jotform_Embed_Servers::apiBase($host) . $path;
-        if (!empty($query)) {
+        if ($method === 'GET' && !empty($query)) {
             $url = add_query_arg(array_map('rawurlencode', $query), $url);
         }
 
-        $response = wp_safe_remote_get($url, array(
+        $args = array(
+            'method' => $method,
             'timeout' => self::TIMEOUT,
             'redirection' => 0,
             'headers' => array(
                 'APIKEY' => $apiKey,
                 'Accept' => 'application/json',
             ),
-        ));
+        );
+        if ($method === 'POST') {
+            $args['body'] = $query;
+        }
+        $response = wp_safe_remote_request($url, $args);
         if (is_wp_error($response)) {
             return new WP_Error('jotform_unreachable');
         }
