@@ -1,4 +1,4 @@
-# Online Form Builder by Jotform (WordPress plugin)
+# Online Form Builder - Survey, Payment and Contact Forms (WordPress plugin)
 
 Developer notes. The WordPress.org listing lives in `readme.txt`.
 
