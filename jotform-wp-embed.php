@@ -22,11 +22,13 @@ define('JOTFORM_EMBED_PATH', plugin_dir_path(__FILE__));
 
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-renderer.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-shortcode.php';
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-block.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-classic-editor.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-admin-notice.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotformwpembed.php';
 
 Jotform_Embed_Shortcode::register();
+Jotform_Embed_Block::register();
 Jotform_Embed_Classic_Editor::register();
 Jotform_Embed_Admin_Notice::register();
 
