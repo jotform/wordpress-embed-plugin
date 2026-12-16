@@ -5,5 +5,6 @@ module.exports = {
 	...defaultConfig,
 	entry: {
 		'admin-notice': path.resolve( __dirname, 'src/admin-notice/index.js' ),
+		connect: path.resolve( __dirname, 'src/connect/index.js' ),
 	},
 };

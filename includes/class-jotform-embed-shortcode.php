@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 
 /**
  * The [jotform id="..."] shortcode. Existing posts depend on it, so its attributes and output must not change.
+ * The optional host="..." attribute embeds from the connected Enterprise domain; without it the output is the
+ * same as in 1.4.2.
  */
 class Jotform_Embed_Shortcode {
 
@@ -25,6 +27,6 @@ class Jotform_Embed_Shortcode {
             return '';
         }
 
-        return Jotform_Embed_Renderer::render($atts['id']);
+        return Jotform_Embed_Renderer::render($atts['id'], isset($atts['host']) ? array('host' => $atts['host']) : array());
     }
 }
