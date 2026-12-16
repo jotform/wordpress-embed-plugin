@@ -19,8 +19,9 @@
   "scripts": {
     "build": "wp-scripts build",
     "start": "wp-scripts start",
-    "lint:js": "wp-scripts lint-js src webpack.config.js",
-    "format": "wp-scripts format src webpack.config.js",
+    "lint:js": "wp-scripts lint-js src scripts webpack.config.js",
+    "format": "wp-scripts format src scripts webpack.config.js",
+    "prepare-svn": "pnpm build && node scripts/prepare-svn.mjs",
     "plugin-zip": "wp-scripts plugin-zip"
   },
   "devDependencies": {
