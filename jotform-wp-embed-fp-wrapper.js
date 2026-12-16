@@ -57,7 +57,7 @@ function JotFormFormPicker () {
             this.modalBackgroundElement = jQuery(document.createElement("div"));
 
             jQuery(this.modalBackgroundElement).appendTo(jQuery("body")).attr("id", "modalBackground").css(modalBackgroundStyles).fadeIn(100);
-            jQuery(this.wizardIFrame).appendTo(jQuery(this.wizard)).attr("src",this.url+'?ref=' + encodeURIComponent(document.location.href)).css({width : "100%", "height": "100%", borderRadius: "4px"});
+            jQuery(this.wizardIFrame).appendTo(jQuery(this.wizard)).attr("src",this.url+'?ref=' + encodeURIComponent(document.location.href) + '&source=wordpress-embed-plugin').css({width : "100%", "height": "100%", borderRadius: "4px"});
             jQuery(this.wizard).appendTo(jQuery("body")).attr("id","jotformFormWizard").css(wizardStyles).on("click",function(){
                 console.log("close wizard");
                 $this.closeWizard();
