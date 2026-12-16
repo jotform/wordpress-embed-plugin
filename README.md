@@ -23,6 +23,13 @@ Existing sites depend on these, so keep them unchanged:
 - The Classic Editor button, the `JotFormWPEmbed` class and the global `$jotformwp`
 - The `jotform-ai-chatbot_admin_notice_dismissed` option
 
+## Jotform connection
+
+Admins connect a Jotform account on the Jotform settings page (`admin.php?page=jotform-embed`). **Connect to Jotform** opens Jotform's sign-in in a window. After the admin allows access, the plugin receives an API key, checks it with the Jotform API and saves it. US, EU, HIPAA and Jotform Enterprise accounts are supported; Enterprise admins choose **Login with Enterprise** in the sign-in window.
+
+- The key is stored encrypted and is only used on the server; it's never sent back to the browser.
+- Disconnecting and uninstalling delete the key from the site. To revoke it on Jotform, delete it in the account's API settings, which the settings page links to. Each site of a network connects separately.
+
 ## Build
 
 Only needed when you change files in `src/`. PHP changes and the TinyMCE files at the root need no build. Requires the Node version in `.nvmrc` and pnpm.

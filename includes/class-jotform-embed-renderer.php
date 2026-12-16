@@ -24,7 +24,8 @@ class Jotform_Embed_Renderer {
 
     /**
      * @param string|int $formID Numeric Jotform form ID.
-     * @param array{host?: string} $args Optional settings. An unknown host falls back to www.jotform.com.
+     * @param array{host?: string} $args Optional settings. The host must be a Jotform host or the connected
+     *                                   Enterprise domain; anything else falls back to www.jotform.com.
      * @return string Embed markup, or an empty string when the form ID is not numeric.
      */
     public static function render($formID, $args = array()) {
@@ -40,8 +41,34 @@ class Jotform_Embed_Renderer {
         return '<script type="text/javascript" src="' . esc_url($url) . '"></script>';
     }
 
+    /**
+     * The host embeds of the connected account load from.
+     *
+     * @param array|null $connection Jotform_Embed_Token_Store::getConnection()
+     */
+    public static function embedHostFor($connection) {
+        return self::servesOwnForms($connection) ? $connection['host'] : self::DEFAULT_HOST;
+    }
+
+    /**
+     * @param array|null $connection Jotform_Embed_Token_Store::getConnection()
+     */
+    private static function servesOwnForms($connection) {
+        return is_array($connection)
+            && $connection['server'] === Jotform_Embed_Servers::ENTERPRISE;
+    }
+
     private static function resolveHost($host) {
         $host = strtolower(trim((string) $host));
-        return in_array($host, self::ALLOWED_HOSTS, true) ? $host : self::DEFAULT_HOST;
+        if ($host === '' || in_array($host, self::ALLOWED_HOSTS, true)) {
+            return $host === '' ? self::DEFAULT_HOST : $host;
+        }
+
+        // Only reached for a host other than the defaults, so 1.4.2 shortcodes never read the option.
+        $connection = Jotform_Embed_Token_Store::getConnection();
+        if (self::servesOwnForms($connection) && $host === $connection['host']) {
+            return $host;
+        }
+        return self::DEFAULT_HOST;
     }
 }
