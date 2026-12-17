@@ -28,6 +28,7 @@ require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-settings-page.ph
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-rest.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-renderer.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-shortcode.php';
+require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-form-picker.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-block.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-theme-styles.php';
 require_once JOTFORM_EMBED_PATH . 'includes/class-jotform-embed-classic-editor.php';

@@ -81,7 +81,10 @@ completed on the account page is picked up automatically.
 
 Once connected, the setup card's **Select form** button opens the same
 `src/form-picker/` modal used by the Classic Editor. The inspector's form
-selection also opens this modal instead of a dropdown. The picker searches on
+selection also opens this modal instead of a dropdown. Both editors load the single
+`form-picker` script and stylesheet; Gutenberg depends on that script and creates
+its picker through `window.jotformEmbedFormPicker.create()` so the picker UI cannot
+drift between separately compiled bundles. The picker searches on
 the server and follows `X-Jotform-Next-Offset` pagination, including filtered
 pages. Its loading, empty and retry states remain shared with Classic.
 The block receives the selected form object, saves its ID, host and title, and
