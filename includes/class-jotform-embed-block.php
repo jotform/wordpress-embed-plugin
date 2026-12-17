@@ -36,7 +36,7 @@ class Jotform_Embed_Block {
         wp_register_script(
             self::SCRIPT_HANDLE,
             plugins_url('build/jotform-block.js', JOTFORM_EMBED_FILE),
-            $asset['dependencies'],
+            array_merge($asset['dependencies'], array(Jotform_Embed_Form_Picker::HANDLE)),
             $asset['version'],
             true
         );
@@ -103,11 +103,7 @@ class Jotform_Embed_Block {
         if (!wp_script_is(self::SCRIPT_HANDLE, 'registered')) {
             return;
         }
-        $pickerAssetFile = JOTFORM_EMBED_PATH . 'build/form-picker.asset.php';
-        if (file_exists($pickerAssetFile)) {
-            $pickerAsset = require $pickerAssetFile;
-            wp_enqueue_style('jotform-embed-block-picker', plugins_url('build/form-picker.css', JOTFORM_EMBED_FILE), array(), $pickerAsset['version']);
-        }
+        Jotform_Embed_Form_Picker::enqueue();
         wp_localize_script(self::SCRIPT_HANDLE, 'jotformBlockSettings', array(
             'formPicker' => array(
                 'formsURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/forms')),

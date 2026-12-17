@@ -106,6 +106,9 @@ function startSignIn() {
 }
 
 window.jotformEmbedFormPicker = {
+	// Gutenberg owns its selection lifecycle but uses this same picker implementation and CSS.
+	create: ( options ) => new FormPicker( options ),
+
 	/**
 	 * Lists the connected account's forms. When the site isn't connected, admins go straight to Jotform's
 	 * sign-in window and the list opens once they allow access.

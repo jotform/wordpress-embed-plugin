@@ -1,5 +1,4 @@
 import { useEffect, useRef } from '@wordpress/element';
-import { FormPicker } from '../form-picker/form-picker';
 
 // Each block owns its picker so closing or removing one cannot select a form in another block.
 export default function useFormPicker( connection, onSelect ) {
@@ -26,7 +25,7 @@ export default function useFormPicker( connection, onSelect ) {
 				trigger.focus();
 			}
 		};
-		const picker = new FormPicker( {
+		const picker = window.jotformEmbedFormPicker.create( {
 			endpoint: window.jotformBlockSettings.formPicker,
 			onSelect: ( form ) => {
 				restoreFocus();
