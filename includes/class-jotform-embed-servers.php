@@ -36,6 +36,7 @@ class Jotform_Embed_Servers {
             'auth_type' => 'login',
             'integration_auth' => '1',
             'isNewLoginFlow' => '1',
+            'isNewConsentFlow' => '1',
             'wpPlugin' => '1',
             'source' => 'wordpress-embed-plugin',
         );
