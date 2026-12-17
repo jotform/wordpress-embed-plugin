@@ -34,6 +34,31 @@ class Jotform_Embed_Connection {
     }
 
     /**
+     * Settings for the sign-in window script, which the settings page and the Classic Editor form picker share.
+     */
+    public static function clientConfig() {
+        return array(
+            'completeURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/connect/complete')),
+            'nonce' => wp_create_nonce('wp_rest'),
+            'nonceURL' => self::nonceURL(),
+            'entryHost' => Jotform_Embed_Servers::ENTRY_HOST,
+            'enterpriseLoginPath' => Jotform_Embed_Servers::ENTERPRISE_LOGIN_PATH,
+            'authorizeQuery' => Jotform_Embed_Servers::authorizeQuery(),
+            'i18n' => array(
+                'popupBlocked' => __('Your browser blocked the Jotform window. Allow pop-ups for this site and try again.', 'embed-form'),
+                'denied' => __('The connection was canceled on Jotform.', 'embed-form'),
+                'connecting' => __('Connecting…', 'embed-form'),
+                'failed' => __('Jotform couldn’t complete the connection. Please try again.', 'embed-form'),
+            ),
+        );
+    }
+
+    /** WordPress's endpoint that issues a fresh REST nonce to the signed-in user. */
+    public static function nonceURL() {
+        return esc_url_raw(admin_url('admin-ajax.php?action=rest-nonce'));
+    }
+
+    /**
      * Checks the key Jotform sent to the settings page and saves the connection.
      *
      * @param WP_REST_Request $request
@@ -61,16 +86,37 @@ class Jotform_Embed_Connection {
             return self::error('failed');
         }
         $user = $account['user'];
-        Jotform_Embed_Token_Store::saveConnection(array(
+        $connection = array(
             'server' => $account['server'],
             'host' => $account['host'],
             'username' => sanitize_user((string) $user['username']),
             'name' => isset($user['name']) ? sanitize_text_field((string) $user['name']) : '',
             'connectedAt' => time(),
             'needsReconnect' => false,
-        ));
+        );
+        Jotform_Embed_Token_Store::saveConnection($connection);
+        if ($connection['server'] === Jotform_Embed_Servers::ENTERPRISE) {
+            Jotform_Embed_Token_Store::rememberEmbedHost($connection['host']);
+        }
 
-        return rest_ensure_response(array('connected' => true));
+        return rest_ensure_response(array(
+            'connected' => true,
+            'createFormURL' => self::createFormURL($connection),
+        ));
+    }
+
+    /**
+     * Jotform's create form page on the connected account's domain.
+     *
+     * @param array|null $connection
+     * @return string Empty when the domain isn't known.
+     */
+    public static function createFormURL($connection) {
+        if (empty($connection['host']) || !is_string($connection['host'])) {
+            return '';
+        }
+
+        return esc_url_raw('https://' . $connection['host'] . '/myforms/?action=createWizard');
     }
 
     /**

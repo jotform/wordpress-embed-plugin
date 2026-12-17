@@ -37,6 +37,7 @@ class Jotform_Embed_Servers {
             'integration_auth' => '1',
             'isNewLoginFlow' => '1',
             'wpPlugin' => '1',
+            'source' => 'wordpress-embed-plugin',
         );
     }
 
@@ -96,7 +97,7 @@ class Jotform_Embed_Servers {
         }
     }
 
-    /** A public DNS hostname such as forms.example.com; no IP addresses, ports or single-label names. */
+    /** A hostname such as forms.example.com. */
     public static function isHostname($host) {
         return is_string($host)
             && strlen($host) <= 253

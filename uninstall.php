@@ -17,6 +17,7 @@ require_once __DIR__ . '/includes/class-jotform-embed-connect-notice.php';
  */
 function jotform_embed_uninstall_site() {
     Jotform_Embed_Token_Store::clear();
+    delete_option(Jotform_Embed_Token_Store::EMBED_HOSTS_OPTION);
     delete_option('jotform-ai-chatbot_admin_notice_dismissed');
 }
 

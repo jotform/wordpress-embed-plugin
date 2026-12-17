@@ -7,7 +7,6 @@
   "files": [
     "build",
     "includes",
-    "jotform-wp-embed-fp-wrapper.js",
     "jotform-wp-embed.js",
     "jotform-wp-embed.php",
     "jotform.png",

@@ -17,30 +17,19 @@
                 title : 'Jotform',
                 image : url+'/jotform.png',
                 onclick : function(event) {
-                    function openWizard() {
-                        window.jotformFormPicker.openWizard(function(data){
-                            var value;
-                            var isValid;
-                            if(typeof data !== 'string'){
-                                isValid = data && data.title && data.id && data.id !== "Please enter your form id";
-                                value = '[jotform id="' + data.id + '" title="'+data.title+'"]';
-                            } else{
-                                isValid = data.length > 0 && data !== "Please enter your form id";
-                                value = '[jotform id="' + data + '"]';
-                            }
-                            if (isValid) {
-                                tinyMCE.activeEditor.execCommand('mceInsertContent', 0, value);
-                            }
-                        });
-                    }
-
                     event.preventDefault();
-                    if (window.jotformFormPicker) {
-                        openWizard();
-                    } else if (JotFormFormPicker) {
-                        window.jotformFormPicker = new JotFormFormPicker();
-                        openWizard();
+                    if (!window.jotformEmbedFormPicker) {
+                        return;
                     }
+                    window.jotformEmbedFormPicker.open({
+                        onSelect: function(shortcode) {
+                            ed.focus();
+                            ed.execCommand('mceInsertContent', 0, shortcode);
+                        },
+                        onCancel: function() {
+                            ed.focus();
+                        }
+                    });
                 }
             });
         },

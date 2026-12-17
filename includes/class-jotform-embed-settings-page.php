@@ -53,20 +53,9 @@ class Jotform_Embed_Settings_Page {
         );
         wp_add_inline_script(
             self::SCRIPT_HANDLE,
-            'window.jotformEmbedConnect = ' . wp_json_encode(array(
-                'completeURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/connect/complete')),
-                'nonce' => wp_create_nonce('wp_rest'),
+            'window.jotformEmbedConnect = ' . wp_json_encode(array_merge(Jotform_Embed_Connection::clientConfig(), array(
                 'connectedURL' => add_query_arg('jotform_notice', 'connected', self::url()),
-                'entryHost' => Jotform_Embed_Servers::ENTRY_HOST,
-                'enterpriseLoginPath' => Jotform_Embed_Servers::ENTERPRISE_LOGIN_PATH,
-                'authorizeQuery' => Jotform_Embed_Servers::authorizeQuery(),
-                'i18n' => array(
-                    'popupBlocked' => __('Your browser blocked the Jotform window. Allow pop-ups for this site and try again.', 'embed-form'),
-                    'denied' => __('The connection was canceled on Jotform.', 'embed-form'),
-                    'connecting' => __('Connecting…', 'embed-form'),
-                    'failed' => __('Jotform couldn’t complete the connection. Please try again.', 'embed-form'),
-                ),
-            )) . ';',
+            ))) . ';',
             'before'
         );
     }
@@ -95,7 +84,7 @@ class Jotform_Embed_Settings_Page {
     }
 
     private static function renderConnection(array $connection) {
-        // The key can't be decrypted after the site's salts change, so ask for a reconnect before any API call fails.
+        // Ask for a reconnect before any API call fails.
         if (empty($connection['needsReconnect']) && Jotform_Embed_Token_Store::getApiKey() === null) {
             Jotform_Embed_Token_Store::markNeedsReconnect();
             $connection['needsReconnect'] = true;

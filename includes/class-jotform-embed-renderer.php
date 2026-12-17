@@ -13,9 +13,6 @@ class Jotform_Embed_Renderer {
 
     const DEFAULT_HOST = 'www.jotform.com';
 
-    /**
-     * The embed script is loaded from this host, so only Jotform hosts are accepted.
-     */
     const ALLOWED_HOSTS = array(
         'www.jotform.com',
         'eu.jotform.com',
@@ -24,8 +21,7 @@ class Jotform_Embed_Renderer {
 
     /**
      * @param string|int $formID Numeric Jotform form ID.
-     * @param array{host?: string} $args Optional settings. The host must be a Jotform host or the connected
-     *                                   Enterprise domain; anything else falls back to www.jotform.com.
+     * @param array{host?: string} $args Optional settings: the Jotform host to embed from.
      * @return string Embed markup, or an empty string when the form ID is not numeric.
      */
     public static function render($formID, $args = array()) {
@@ -64,11 +60,11 @@ class Jotform_Embed_Renderer {
             return $host === '' ? self::DEFAULT_HOST : $host;
         }
 
-        // Only reached for a host other than the defaults, so 1.4.2 shortcodes never read the option.
+        // Only reached for a host other than the defaults, so 1.4.2 shortcodes never read the options.
         $connection = Jotform_Embed_Token_Store::getConnection();
         if (self::servesOwnForms($connection) && $host === $connection['host']) {
             return $host;
         }
-        return self::DEFAULT_HOST;
+        return in_array($host, Jotform_Embed_Token_Store::getEmbedHosts(), true) ? $host : self::DEFAULT_HOST;
     }
 }
