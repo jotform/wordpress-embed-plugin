@@ -34,7 +34,12 @@ class Jotform_Embed_Classic_Editor {
     }
 
     public static function addTinyMCEPlugin($pluginArray) {
-        $pluginArray[self::TINYMCE_PLUGIN] = plugins_url('jotform-wp-embed.js', JOTFORM_EMBED_FILE);
+        // TinyMCE appends the WordPress version; also vary the URL when our button code changes.
+        $pluginArray[self::TINYMCE_PLUGIN] = add_query_arg(
+            'ver',
+            md5_file(JOTFORM_EMBED_PATH . 'jotform-wp-embed.js'),
+            plugins_url('jotform-wp-embed.js', JOTFORM_EMBED_FILE)
+        );
         return $pluginArray;
     }
 

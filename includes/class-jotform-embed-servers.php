@@ -27,7 +27,7 @@ class Jotform_Embed_Servers {
 
     const ENTERPRISE = 'enterprise';
 
-    /** Query of the sign-in window. Creating forms needs a full-access key. */
+    /** Query of the sign-in window. Editing form properties needs a full-access key. */
     public static function authorizeQuery() {
         return array(
             'registrationType' => 'oauth',
@@ -75,6 +75,10 @@ class Jotform_Embed_Servers {
             }
         }
         return null;
+    }
+
+    public static function workspaceURL($host) {
+        return 'https://' . $host . '/workspace/';
     }
 
     /** Where the account's API keys are listed, so the admin can revoke the plugin's key. */

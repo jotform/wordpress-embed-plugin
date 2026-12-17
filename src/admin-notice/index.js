@@ -1,10 +1,9 @@
 import domReady from '@wordpress/dom-ready';
-
-const NOTICE_ID = 'jotform-ai-chatbot-admin-notice';
+import { ADMIN_NOTICE_ID } from '../../constant';
 
 domReady( () => {
 	const config = window.jotformEmbedAdminNotice;
-	const notice = document.getElementById( NOTICE_ID );
+	const notice = document.getElementById( ADMIN_NOTICE_ID );
 	if ( ! config || ! notice ) {
 		return;
 	}

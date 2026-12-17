@@ -35,7 +35,7 @@ class Jotform_Embed_REST {
             'methods' => WP_REST_Server::READABLE,
             'callback' => array(__CLASS__, 'getForms'),
             'permission_callback' => function () {
-                return current_user_can('edit_posts');
+                return current_user_can('edit_posts') || current_user_can('edit_pages');
             },
             'args' => array(
                 'offset' => array(
@@ -61,6 +61,14 @@ class Jotform_Embed_REST {
                     'sanitize_callback' => 'sanitize_text_field',
                 ),
             ),
+        ));
+
+        register_rest_route(self::NAMESPACE_V1, '/forms/(?P<form_id>[0-9]+)', array(
+            'methods' => WP_REST_Server::READABLE,
+            'callback' => array(__CLASS__, 'getForm'),
+            'permission_callback' => function () {
+                return current_user_can('edit_posts') || current_user_can('edit_pages');
+            },
         ));
     }
 
@@ -167,6 +175,48 @@ class Jotform_Embed_REST {
             }
         }
         return '';
+    }
+
+    public static function getForm($request) {
+        $formId = (string) $request->get_param('form_id');
+        $form = Jotform_Embed_API_Client::request('/form/' . $formId);
+        if (is_wp_error($form)) {
+            return self::error($form->get_error_code());
+        }
+        if (!self::isForm($form) || (string) $form['id'] !== $formId) {
+            return new WP_Error('jotform_form_unavailable', __('This form is no longer available. Choose another form.', 'embed-form'), array('status' => 404));
+        }
+        $connection = Jotform_Embed_Token_Store::getConnection();
+        $result = self::summarizeForm($form, $connection);
+        $properties = Jotform_Embed_API_Client::request('/form/' . $formId . '/properties');
+        if (is_wp_error($properties) && in_array($properties->get_error_code(), array('jotform_not_connected', 'jotform_needs_reconnect'), true)) {
+            return self::error($properties->get_error_code());
+        }
+        $width = is_array($properties) && isset($properties['formWidth']) ? $properties['formWidth'] : null;
+        $result['width'] = is_numeric($width) && (int) $width > 0 ? min(10000, (int) $width) : null;
+        $args = array('host' => $result['host'], 'format' => 'iframe', 'title' => $result['title']);
+        $result['markup'] = Jotform_Embed_Renderer::render($formId, $args);
+        $result['transparentMarkup'] = Jotform_Embed_Renderer::render($formId, array_merge($args, array('iframe_embed' => true)));
+        return rest_ensure_response($result);
+    }
+
+    private static function isForm($form) {
+        return is_array($form) && isset($form['id']) && ctype_digit((string) $form['id'])
+            && (!isset($form['status']) || $form['status'] !== 'DELETED');
+    }
+
+    private static function summarizeForm($form, $connection) {
+        $id = (string) $form['id'];
+        $host = $connection['host'];
+        return array(
+            'id' => $id,
+            'title' => isset($form['title']) ? sanitize_text_field((string) $form['title']) : '',
+            'url' => isset($form['url']) ? esc_url_raw((string) $form['url']) : '',
+            'host' => Jotform_Embed_Renderer::embedHostFor($connection),
+            'submissionCount' => isset($form['count']) && is_numeric($form['count']) ? max(0, (int) $form['count']) : null,
+            'editUrl' => 'https://' . $host . '/build/' . $id,
+            'submissionsUrl' => 'https://' . $host . '/tables/' . $id,
+        );
     }
 
     private static function error($code) {
