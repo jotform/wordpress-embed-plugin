@@ -6,14 +6,15 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Stores the site's Jotform connection. The API key is encrypted with a key derived from the site's salts and
- * saved with autoload off, so it's never loaded on public pages and never leaves PHP.
+ * Stores the site's Jotform connection.
  * Each site of a multisite network has its own options, so each site connects separately.
  */
 class Jotform_Embed_Token_Store {
 
     const CONNECTION_OPTION = 'jotform_embed_connection';
     const API_KEY_OPTION = 'jotform_embed_api_key';
+    /** Enterprise domains the site has connected. Kept after a disconnect so their embeds keep rendering. */
+    const EMBED_HOSTS_OPTION = 'jotform_embed_hosts';
 
     const CIPHER_PREFIX = 'v1:';
 
@@ -32,6 +33,22 @@ class Jotform_Embed_Token_Store {
         update_option(self::CONNECTION_OPTION, $connection, false);
     }
 
+    /**
+     * @return string[]
+     */
+    public static function getEmbedHosts() {
+        $hosts = get_option(self::EMBED_HOSTS_OPTION, array());
+        return is_array($hosts) ? array_values(array_filter($hosts, 'is_string')) : array();
+    }
+
+    public static function rememberEmbedHost($host) {
+        $hosts = self::getEmbedHosts();
+        if (!in_array($host, $hosts, true)) {
+            $hosts[] = $host;
+            update_option(self::EMBED_HOSTS_OPTION, $hosts);
+        }
+    }
+
     public static function markNeedsReconnect() {
         $connection = self::getConnection();
         if ($connection !== null && empty($connection['needsReconnect'])) {
@@ -41,7 +58,7 @@ class Jotform_Embed_Token_Store {
     }
 
     /**
-     * @return string|null Null when there's no key, or it can't be decrypted because the salts changed.
+     * @return string|null Null when there's no usable key; the admin then reconnects.
      */
     public static function getApiKey() {
         $stored = get_option(self::API_KEY_OPTION);
@@ -81,9 +98,6 @@ class Jotform_Embed_Token_Store {
         return self::CIPHER_PREFIX . base64_encode($nonce . $cipher);
     }
 
-    /**
-     * Returns false when the salts changed or the value was tampered with; the admin then reconnects.
-     */
     private static function decrypt($stored) {
         if (strpos($stored, self::CIPHER_PREFIX) !== 0) {
             return false;

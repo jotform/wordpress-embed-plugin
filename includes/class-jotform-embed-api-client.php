@@ -6,8 +6,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Calls the Jotform API as the connected account. The API key stays in PHP: callers get decoded response
- * content, never the key.
+ * Calls the Jotform API as the connected account.
  */
 class Jotform_Embed_API_Client {
 
@@ -89,10 +88,6 @@ class Jotform_Embed_API_Client {
             && array_key_exists('content', $response['body']);
     }
 
-    /**
-     * Jotform answers 401 both for a deleted key and for a resource the account can't use, so a rejection is
-     * confirmed on /user, which every valid key can read, before the connection is marked for reconnecting.
-     */
     private static function isKeyRevoked($host, $rejectedPath, $apiKey) {
         if ($rejectedPath === '/user') {
             return true;

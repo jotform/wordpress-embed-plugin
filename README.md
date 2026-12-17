@@ -11,7 +11,8 @@ Developer notes. The WordPress.org listing lives in `readme.txt`.
 | `src/` | JavaScript source, compiled by `@wordpress/scripts` |
 | `build/` | Compiled assets, committed so the plugin runs without a build step |
 | `scripts/prepare-svn.mjs` | Prepares `release/svn/` for a SmartSVN release; not shipped |
-| `jotform-wp-embed.js`, `jotform-wp-embed-fp-wrapper.js` | Classic Editor (TinyMCE) button and form picker, loaded as is |
+| `jotform-wp-embed.js` | Classic Editor (TinyMCE) button, loaded as is |
+| `src/form-picker/` | Form picker the Classic Editor button opens |
 
 Every embed (shortcode, block, page builder widget) must render through `Jotform_Embed_Renderer::render()`.
 
@@ -27,8 +28,9 @@ Existing sites depend on these, so keep them unchanged:
 
 Admins connect a Jotform account on the Jotform settings page (`admin.php?page=jotform-embed`). **Connect to Jotform** opens Jotform's sign-in in a window. After the admin allows access, the plugin receives an API key, checks it with the Jotform API and saves it. US, EU, HIPAA and Jotform Enterprise accounts are supported; Enterprise admins choose **Login with Enterprise** in the sign-in window.
 
-- The key is stored encrypted and is only used on the server; it's never sent back to the browser.
 - Disconnecting and uninstalling delete the key from the site. To revoke it on Jotform, delete it in the account's API settings, which the settings page links to. Each site of a network connects separately.
+
+When the site is connected, the Classic Editor's Jotform button opens the "Select a Form" picker, which lists the connected account's forms and inserts the chosen form's shortcode. When it isn't connected, the button opens the same sign-in window for admins and asks other users to contact an admin. Forms of an Enterprise account are inserted with a `host` attribute, for example `[jotform id="..." title="..." host="forms.example.com"]`; they keep rendering after a disconnect or a switch to another account. Existing shortcodes render as before.
 
 ## Build
 

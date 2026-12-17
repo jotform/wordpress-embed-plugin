@@ -7,8 +7,8 @@ if (!defined('ABSPATH')) {
 
 /**
  * The [jotform id="..."] shortcode. Existing posts depend on it, so its attributes and output must not change.
- * The optional host="..." attribute embeds from the connected Enterprise domain; without it the output is the
- * same as in 1.4.2.
+ * The optional host="..." attribute embeds from an Enterprise domain the site has connected; without it the output
+ * is the same as in 1.4.2.
  */
 class Jotform_Embed_Shortcode {
 

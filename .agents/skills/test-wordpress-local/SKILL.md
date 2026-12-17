@@ -31,7 +31,7 @@ The page editor may initially open a **Choose a pattern** dialog: close it witho
 
 1. Create a post/page draft and insert the **Classic** block (`core/freeform`). This is distinct from the native Jotform block, Custom HTML, and Shortcode blocks; those do not prove Classic compatibility.
 2. Open **Edit contents** (or the block toolbar **Edit** action) when the Classic block displays a placeholder. On the observed local WordPress 7.2 installation, this opens a **Classic Editor** dialog containing TinyMCE; this dialog is still the Gutenberg Classic block workflow, not proof that the separate Classic Editor plugin is installed. Focus the visual editing area so its TinyMCE toolbar is visible. Find the **Jotform** toolbar button, historically described as a pencil icon. Check its accessible name/title instead of relying on appearance alone.
-3. Open the form picker through that button. Verify that the modal and its actual contents load and remain usable. The legacy picker loads `https://www.jotform.com/myforms/form-picker` in an iframe under `#jotformFormWizard`.
+3. Open the form picker through that button. Verify that the modal and its actual contents load and remain usable. The picker lists the site's connected Jotform account and its forms; when the site isn't connected, an admin connects from it through Jotform's sign-in window.
 4. Select an existing test form through the real picker UI. Reuse a Jotform session if present. If Jotform requires login, user action, or an unavailable test form, report that exact blocker and continue independent checks. The local WordPress credentials do not authenticate Jotform.
 5. Confirm the selected form inserts a shortcode such as `[jotform id="..." title="..."]` in the intended Classic block. Existing surrounding text must remain intact. Do not manually insert a shortcode or simulate a picker message and then describe the picker path as passing.
 6. If editing in the Classic Editor dialog, click its **Save** to apply the block content, then **Save draft** in the main editor. Reload the editor, and verify that the shortcode and Classic block persist without an invalid-block error.
@@ -56,8 +56,8 @@ Broader Gutenberg/Jotform block, Elementor, URL embed, mobile, or old WordPress 
 Inspect current code before relying on these implementation details:
 
 - `includes/class-jotform-embed-classic-editor.php`: registers TinyMCE plugin/button `JotFormWPEmbed`; requires edit-posts or edit-pages capability and rich editing.
-- `jotform-wp-embed.js`: button action, picker callback, shortcode construction, insertion through `tinyMCE.activeEditor`.
-- `jotform-wp-embed-fp-wrapper.js`: picker iframe/modal, `postMessage` listener, modal cleanup. Reopen/multiple-block failures may involve callback lifetime or active-editor selection; reproduce before assigning a cause.
+- `jotform-wp-embed.js`: button action and insertion into the editor that owns the button.
+- `src/form-picker/` (built to `build/form-picker.*`): picker dialog, form list from `jotform/v1/forms`, connect flow, modal cleanup. Reopen/multiple-block failures may involve callback lifetime or editor selection; reproduce before assigning a cause.
 - `includes/`: shortcode and shared renderer implementation. The repository README requires rendering through `Jotform_Embed_Renderer::render()` and preservation of legacy shortcode output.
 
 Root TinyMCE JS and PHP changes need no build. Changes in `src/` require the repository's prescribed build to update `build/`. Do not reinstall dependencies or rebuild unrelated assets as a routine testing step. If source differs from browser behavior, check the served plugin URL, symlink, loaded asset content, and caching before claiming a regression.
