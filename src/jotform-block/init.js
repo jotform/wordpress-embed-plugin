@@ -10,7 +10,7 @@ import { getBlockDescription } from './use-connection';
 // The name/settings signature also works in WordPress 5.3.
 registerBlockType( metadata.name, {
 	...metadata,
-	title: __( 'Jotform Form', 'embed-form' ),
+	title: __( 'Jotform', 'embed-form' ),
 	description: getBlockDescription(),
 	icon: <JotformLogo />,
 	edit: JotformBlock,

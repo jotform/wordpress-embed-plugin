@@ -53,7 +53,6 @@ function describeProperties( properties ) {
 export default function ThemeStylesSetting( { formId, applied, onApplied } ) {
 	const [ properties, setProperties ] = React.useState( null );
 	const [ applying, setApplying ] = React.useState( false );
-	const [ feedback, setFeedback ] = React.useState( '' );
 	const canApply =
 		window.jotformBlockSettings?.canApplyThemeStyles === '1' ||
 		window.jotformBlockSettings?.canApplyThemeStyles === true;
@@ -81,73 +80,20 @@ export default function ThemeStylesSetting( { formId, applied, onApplied } ) {
 	async function updateStyles( apply ) {
 		const path = `/jotform-embed/v1/forms/${ formId }/theme-styles`;
 		setApplying( true );
-		setFeedback( '' );
 		try {
 			const result = await apiFetch( {
 				path: `${ path }/${ apply ? 'apply' : 'restore' }`,
 				method: 'POST',
 			} );
 			onApplied( formId, result );
-			if ( result.needsGoLive ) {
-				setFeedback(
-					__(
-						'Styles saved to the form draft. Go live in Jotform to show them here.',
-						'embed-form'
-					)
-				);
-			} else if ( result.isDraft ) {
-				setFeedback(
-					__(
-						'Styles saved to the form draft. Publish in Jotform to update the preview.',
-						'embed-form'
-					)
-				);
-			} else if ( ! apply ) {
-				setFeedback(
-					__(
-						'Previous form styles were restored in Jotform.',
-						'embed-form'
-					)
-				);
-			} else if ( result.preservedPalette || result.skippedFont ) {
-				const messages = [];
-				if ( result.preservedPalette ) {
-					messages.push(
-						__(
-							'The original form text and background colors were kept for readability.',
-							'embed-form'
-						)
-					);
-				}
-				if ( result.skippedFont ) {
-					messages.push(
-						__(
-							'The theme font is unavailable in Jotform.',
-							'embed-form'
-						)
-					);
-				}
-				setFeedback( messages.join( ' ' ) );
-			}
-		} catch ( error ) {
-			setFeedback(
-				error?.message ||
-					__( 'Theme styles could not be applied.', 'embed-form' )
-			);
+		} catch {
+			// Keep the current toggle state when the request fails.
 		} finally {
 			setApplying( false );
 		}
 	}
 
-	let help;
 	const description = properties && describeProperties( properties );
-	if ( applying ) {
-		help = applied
-			? __( 'Restoring previous form styles…', 'embed-form' )
-			: __( 'Applying theme styles…', 'embed-form' );
-	} else if ( feedback ) {
-		help = feedback;
-	}
 
 	return (
 		<ToggleControl
@@ -157,7 +103,6 @@ export default function ThemeStylesSetting( { formId, applied, onApplied } ) {
 				applying || ! canApply || ( ! applied && ! description )
 			}
 			onChange={ updateStyles }
-			help={ help }
 		/>
 	);
 }

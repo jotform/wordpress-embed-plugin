@@ -12,10 +12,24 @@ import ConnectAccount, {
 import useConnection from './use-connection';
 import BlockSettings from './components/block-settings';
 import { connectFormResize } from './embed-resize';
+import onEditorReturn from './on-editor-return';
 import './editor.scss';
 
 function handleLearnMore() {
 	// TODO: Open the Jotform blocks documentation once its URL is confirmed.
+}
+
+function refreshPreviewMarkup( markup, revision ) {
+	const template = document.createElement( 'template' );
+	template.innerHTML = markup;
+	const iframe = template.content.querySelector( 'iframe[src]' );
+	if ( ! iframe ) {
+		return markup;
+	}
+	const url = new URL( iframe.src );
+	url.searchParams.set( '_jotformPreview', revision );
+	iframe.src = url.href;
+	return template.innerHTML;
 }
 
 export default function JotformBlock( {
@@ -102,13 +116,43 @@ export default function JotformBlock( {
 	const selectedFormId = React.useRef();
 	selectedFormId.current = attributes.formId;
 	const [ formHeight, setFormHeight ] = React.useState( height ?? 640 );
-	const [ previewVersion, setPreviewVersion ] = React.useState( 0 );
+	const [ previewUpdate, setPreviewUpdate ] = React.useState( null );
+	const draftUpdateFormId = React.useRef( null );
+	const refreshPreview = React.useCallback( ( id ) => {
+		const now = Date.now();
+		setPreviewUpdate( ( current ) => ( {
+			formId: id,
+			revision: Math.max( now, ( current?.revision ?? 0 ) + 1 ),
+		} ) );
+	}, [] );
+	const previewRevision =
+		previewUpdate && previewUpdate.formId === formId
+			? previewUpdate.revision
+			: 0;
+	const previewMarkup = React.useMemo(
+		() =>
+			markup && previewRevision
+				? refreshPreviewMarkup( markup, previewRevision )
+				: markup,
+		[ markup, previewRevision ]
+	);
+
+	React.useEffect(
+		() =>
+			onEditorReturn( () => {
+				// Jotform can publish the draft while the WordPress editor is open.
+				if ( formId && draftUpdateFormId.current === formId ) {
+					refreshPreview( formId );
+				}
+			} ),
+		[ formId, refreshPreview ]
+	);
 
 	React.useEffect( () => {
 		if ( autoHeight && frameRef.current ) {
 			return connectFormResize( frameRef.current, setFormHeight );
 		}
-	}, [ markup, autoHeight, previewVersion ] );
+	}, [ previewMarkup, autoHeight ] );
 
 	const onThemeApplied = ( appliedFormId, result ) => {
 		if ( appliedFormId !== selectedFormId.current ) {
@@ -117,8 +161,11 @@ export default function JotformBlock( {
 		setAttributes( {
 			themeStylesFormId: result.applied ? appliedFormId : '',
 		} );
-		if ( ! result.isDraft && ! result.needsGoLive ) {
-			setPreviewVersion( ( version ) => version + 1 );
+		if ( result.isDraft || result.needsGoLive ) {
+			draftUpdateFormId.current = appliedFormId;
+		} else {
+			draftUpdateFormId.current = null;
+			refreshPreview( appliedFormId );
 		}
 	};
 
@@ -201,7 +248,6 @@ export default function JotformBlock( {
 						} }
 					>
 						<div
-							key={ previewVersion }
 							ref={ frameRef }
 							className="jotform-block-frame"
 							style={ {
@@ -221,7 +267,9 @@ export default function JotformBlock( {
 										: 'auto',
 							} }
 							// The iframe markup comes from the shared PHP embed renderer.
-							dangerouslySetInnerHTML={ { __html: markup } }
+							dangerouslySetInnerHTML={ {
+								__html: previewMarkup,
+							} }
 						/>
 					</div>
 				) }

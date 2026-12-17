@@ -61,7 +61,7 @@ output. No custom Babel configuration or webpack output path is needed.
 metadata lives in `src/jotform-block/block.json`. These build to
 `build/jotform-block.js` and `build/jotform-block.asset.php`.
 
-The block appears as "Jotform Form" in the inserter. Its editor UI is split into
+The block appears as "Jotform" in the inserter and block settings. Its editor UI is split into
 `FormSetup` (the setup card with a Select form button),
 `BlockSettings` (the WordPress inspector panel), and a shared `JotformLogo`.
 `editor.scss` is loaded only for the editor. The block and inserter reuse the local Figma logo SVG in
