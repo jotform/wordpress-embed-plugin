@@ -1,12 +1,30 @@
-/*
- * Circular is Jotform's typeface. The plugin doesn't load it, so browsers
- * without it use the system font.
- */
+@font-face {
+	font-family: Circular;
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src:
+		url(https://cdn.jotfor.ms/fonts/circular/fonts/Circular-Book.woff2) format("woff2"),
+		url(https://cdn.jotfor.ms/fonts/circular/fonts/Circular-Book.woff) format("woff");
+}
+
+@font-face {
+	font-family: Circular;
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src:
+		url(https://cdn.jotfor.ms/fonts/circular/fonts/Circular-Medium.woff2) format("woff2"),
+		url(https://cdn.jotfor.ms/fonts/circular/fonts/Circular-Medium.woff) format("woff");
+}
+
 .jotform-embed-modal-backdrop {
 	--jotform-embed-font: circular, -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Helvetica Neue", sans-serif;
 	--jotform-embed-navy: #0a1551;
 	--jotform-embed-border: #c8ceed;
 	--jotform-embed-modal-x: 32px;
+	--jotform-embed-form-row-height: 76px;
+	--jotform-embed-form-list-gap: 16px;
 
 	position: fixed;
 	inset: 0;
@@ -24,7 +42,7 @@
 	flex-direction: column;
 	box-sizing: border-box;
 	width: min(768px, 100%);
-	max-height: min(720px, 100%);
+	max-height: 100%;
 	padding: 24px var(--jotform-embed-modal-x) 16px;
 	border-radius: 8px;
 	background: #fff;
@@ -122,6 +140,18 @@
 	min-height: 0;
 }
 
+/*
+ * The search row and five whole form rows, kept while the list loads, filters
+ * or empties. Shorter windows shrink it.
+ */
+.jotform-embed-picker__content--list-height {
+	flex: 0 1 calc(40px + 16px + 5 * var(--jotform-embed-form-row-height) + 4 * var(--jotform-embed-form-list-gap));
+}
+
+.jotform-embed-picker__content > .jotform-embed-empty-state {
+	overflow-y: auto;
+}
+
 .jotform-embed-modal .jotform-embed-picker__status {
 	margin: 0;
 	color: #6f76a7;
@@ -144,13 +174,25 @@
 	line-height: 21px;
 }
 
-.jotform-embed-search {
+.jotform-embed-picker__toolbar {
 	display: flex;
 	flex: none;
-	align-items: center;
+	flex-wrap: wrap;
+	align-items: stretch;
 	gap: 12px;
 	margin-bottom: 16px;
-	padding: 12px 16px;
+}
+
+/* The 1px border sits inside the design's 10px by 12px padding. */
+.jotform-embed-search {
+	display: flex;
+	flex: 1 1 240px;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	min-width: 0;
+	height: 40px;
+	padding: 9px 11px;
 	border: 1px solid var(--jotform-embed-border);
 	border-radius: 4px;
 	background: #fff;
@@ -165,8 +207,8 @@
 .jotform-embed-search__icon svg {
 	display: block;
 	flex: none;
-	width: 24px;
-	height: 24px;
+	width: 20px;
+	height: 20px;
 }
 
 .jotform-embed-modal input.jotform-embed-search__input {
@@ -181,9 +223,10 @@
 	box-shadow: none;
 	color: var(--jotform-embed-navy);
 	font-family: var(--jotform-embed-font);
-	font-size: 16px;
-	line-height: 24px;
-	letter-spacing: -0.011em;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	letter-spacing: -0.006em;
 	outline: none;
 }
 
@@ -203,7 +246,7 @@
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: 8px;
+	gap: var(--jotform-embed-form-list-gap);
 	min-height: min(240px, 30vh);
 	margin: 0;
 	padding: 0;
@@ -223,7 +266,7 @@
 	gap: 16px;
 	box-sizing: border-box;
 	width: 100%;
-	min-height: 74px;
+	min-height: var(--jotform-embed-form-row-height);
 	margin: 0;
 	padding: 16px;
 	border: 1px solid var(--jotform-embed-border);
@@ -299,7 +342,13 @@
 	text-align: center;
 }
 
-.jotform-embed-modal .jotform-embed-form-list__placeholder p {
+/* Lets an empty state shrink its illustration to the list's height. */
+.jotform-embed-form-list__placeholder--fill {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+.jotform-embed-modal .jotform-embed-form-list__placeholder > p {
 	margin: 0;
 }
 
@@ -372,8 +421,6 @@
 .jotform-embed-picker__create {
 	display: flex;
 	flex: none;
-	justify-content: flex-start;
-	padding-top: 20px;
 }
 
 .jotform-embed-picker__create:empty {
@@ -384,24 +431,37 @@
 	display: inline-flex;
 	align-items: center;
 	align-self: flex-start;
+	justify-content: center;
 	gap: 8px;
+	box-sizing: border-box;
+	min-width: 96px;
+	height: 40px;
+	padding: 9px;
+	border: 1px solid #0075e3;
+	border-radius: 4px;
+	background: #fff;
 	color: #0075e3;
+	font-family: var(--jotform-embed-font);
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 16px;
 	letter-spacing: -0.006em;
 	text-align: center;
 	text-decoration: none;
+	white-space: nowrap;
 	box-shadow: none;
 }
 
+.jotform-embed-picker__create a.jotform-embed-create-form {
+	align-self: stretch;
+}
+
 .jotform-embed-modal a.jotform-embed-create-form:hover {
-	color: #0066c3;
-	text-decoration: underline;
+	background: rgba(0, 117, 227, 0.06);
+	color: #0075e3;
 }
 
 .jotform-embed-modal a.jotform-embed-create-form:focus-visible {
-	border-radius: 2px;
 	outline: 2px solid #09f;
 	outline-offset: 2px;
 }

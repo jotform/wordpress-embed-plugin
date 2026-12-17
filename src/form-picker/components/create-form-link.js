@@ -2,7 +2,7 @@ import { element } from '../dom';
 import { plusIcon } from '../icons';
 
 /**
- * "Create new form" link that opens Jotform's form builder in a new tab.
+ * "Create form" link that opens Jotform's form builder in a new tab.
  *
  * @param {Object}     options
  * @param {string}     options.href    Jotform's create form page on the connected account's domain.

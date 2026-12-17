@@ -7,6 +7,10 @@ import { createSearchField } from './components/search-field';
 import { createFormList } from './components/form-list';
 import { createFormLink } from './components/create-form-link';
 import { createSpinner } from './components/spinner';
+import {
+	createNoFormsState,
+	createNotFoundState,
+} from './components/empty-state';
 
 const NOT_CONNECTED = 'jotform_not_connected';
 const NEEDS_RECONNECT = 'jotform_needs_reconnect';
@@ -84,7 +88,8 @@ export class FormPicker {
 			onInput: ( query ) => this.scheduleSearch( query ),
 		} );
 		this.list = createFormList( {
-			emptyMessage: __( 'No forms match your search.', 'embed-form' ),
+			emptyState: () =>
+				createNotFoundState( { action: this.createLink() } ),
 			onSelectionChange: ( form ) => {
 				this.continueButton.disabled = form === null;
 			},
@@ -94,12 +99,10 @@ export class FormPicker {
 			this.loadMoreIfNearEnd()
 		);
 		this.create = element( 'div', 'jotform-embed-picker__create' );
+		const toolbar = element( 'div', 'jotform-embed-picker__toolbar' );
+		toolbar.append( this.search.element, this.create );
 		this.listView = element( 'div', 'jotform-embed-picker__list-view' );
-		this.listView.append(
-			this.search.element,
-			this.list.element,
-			this.create
-		);
+		this.listView.append( toolbar, this.list.element );
 
 		this.continueButton = button(
 			__( 'Continue', 'embed-form' ),
@@ -168,7 +171,7 @@ export class FormPicker {
 		}
 		return createFormLink( {
 			href,
-			label: __( 'Create new form', 'embed-form' ),
+			label: __( 'Create form', 'embed-form' ),
 			onClick: () => {
 				this.reloadOnReturn = true;
 			},
@@ -180,7 +183,16 @@ export class FormPicker {
 		this.status.classList.toggle( 'is-error', isError );
 	}
 
-	showContent( ...nodes ) {
+	/**
+	 * @param {Array<Node>} nodes
+	 * @param {Object}      [options]
+	 * @param {boolean}     [options.listHeight] Sizes the content to the list view, for the list and empty states.
+	 */
+	showContent( nodes, { listHeight = false } = {} ) {
+		this.content.classList.toggle(
+			'jotform-embed-picker__content--list-height',
+			listHeight
+		);
 		this.content.replaceChildren( ...nodes );
 		this.continueButton.disabled = this.list.selected() === null;
 		this.modal.focusBody();
@@ -194,9 +206,9 @@ export class FormPicker {
 	showMessage( message ) {
 		this.setStatus( '' );
 		this.continueButton.disabled = true;
-		this.showContent(
-			element( 'p', 'jotform-embed-picker__message', message )
-		);
+		this.showContent( [
+			element( 'p', 'jotform-embed-picker__message', message ),
+		] );
 	}
 
 	/**
@@ -243,7 +255,7 @@ export class FormPicker {
 		}
 		this.setStatus( error, error !== '' );
 		this.continueButton.disabled = true;
-		this.showContent( ...nodes );
+		this.showContent( nodes );
 	}
 
 	isShowingList() {
@@ -281,7 +293,7 @@ export class FormPicker {
 			this.create.replaceChildren(
 				...[ this.createLink() ].filter( Boolean )
 			);
-			this.showContent( this.listView );
+			this.showContent( [ this.listView ], { listHeight: true } );
 		} else if ( listHadFocus ) {
 			this.search.input.focus();
 		}
@@ -407,15 +419,8 @@ export class FormPicker {
 	showEmptyAccount() {
 		this.continueButton.disabled = true;
 		this.showContent(
-			element(
-				'p',
-				'jotform-embed-picker__message',
-				__(
-					'Your Jotform account doesn’t have any forms yet.',
-					'embed-form'
-				)
-			),
-			...[ this.createLink() ].filter( Boolean )
+			[ createNoFormsState( { action: this.createLink() } ) ],
+			{ listHeight: true }
 		);
 	}
 
