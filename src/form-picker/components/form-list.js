@@ -7,12 +7,12 @@ import { formDetails } from '../format';
  * Selectable, scrollable list of forms. Clicking a form selects it; double-clicking also confirms it.
  *
  * @param {Object}                      options
- * @param {string}                      options.emptyMessage      Shown when the list has no forms.
+ * @param {() => Node}                  options.emptyState        Builds what's shown when the list has no forms.
  * @param {(form: Object|null) => void} options.onSelectionChange
  * @param {(form: Object) => void}      options.onConfirm
  */
 export const createFormList = ( {
-	emptyMessage,
+	emptyState,
 	onSelectionChange,
 	onConfirm,
 } ) => {
@@ -66,10 +66,12 @@ export const createFormList = ( {
 		return listItem;
 	};
 
-	const placeholder = ( nodes ) => {
+	const placeholder = ( nodes, { fill = false } = {} ) => {
 		const listItem = element(
 			'li',
-			'jotform-embed-form-list__placeholder'
+			fill
+				? 'jotform-embed-form-list__placeholder jotform-embed-form-list__placeholder--fill'
+				: 'jotform-embed-form-list__placeholder'
 		);
 		listItem.append( ...nodes );
 		return listItem;
@@ -107,7 +109,7 @@ export const createFormList = ( {
 			list.replaceChildren(
 				...( forms.length > 0
 					? forms.map( item )
-					: [ placeholder( [ element( 'p', '', emptyMessage ) ] ) ] )
+					: [ placeholder( [ emptyState() ], { fill: true } ) ] )
 			);
 		},
 
