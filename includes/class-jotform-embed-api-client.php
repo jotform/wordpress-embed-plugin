@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 class Jotform_Embed_API_Client {
 
     const TIMEOUT = 10;
+    const NO_RESPONSE_TIMEOUT = 2;
 
     /**
      * @param string $path API path such as /user/forms.
@@ -57,6 +58,28 @@ class Jotform_Embed_API_Client {
      */
     public static function get($host, $path, $apiKey, $query = array()) {
         return self::send($host, $path, $apiKey, $query, 'GET');
+    }
+
+    /**
+     * Sends a POST as the connected account without reading the response.
+     *
+     * @return bool False when no account is connected.
+     */
+    public static function postWithoutResponse($path, $fields) {
+        $connection = Jotform_Embed_Token_Store::getConnection();
+        $apiKey = Jotform_Embed_Token_Store::getApiKey();
+        if ($connection === null || !empty($connection['needsReconnect']) || $apiKey === null) {
+            return false;
+        }
+
+        wp_safe_remote_post(Jotform_Embed_Servers::apiBase($connection['host']) . $path, array(
+            'timeout' => self::NO_RESPONSE_TIMEOUT,
+            'blocking' => false,
+            'redirection' => 0,
+            'headers' => array('APIKEY' => $apiKey),
+            'body' => $fields,
+        ));
+        return true;
     }
 
     private static function send($host, $path, $apiKey, $query, $method) {

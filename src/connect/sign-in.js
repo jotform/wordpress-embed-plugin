@@ -102,17 +102,18 @@ export const openSignIn = ( config, { onKey, onDenied, onClosed } ) => {
 /**
  * Saves the connection on the site.
  *
- * @param {Object} config Connection settings printed by PHP.
- * @param {Object} data   { key, origin } from openSignIn.
+ * @param {Object}                      config    Connection settings printed by PHP.
+ * @param {Object}                      data      { key, origin } from openSignIn.
+ * @param {'settings'|'picker'|'block'} placement Where the sign-in started.
  * @return {Promise<Object>} The response body; rejects with a message to show.
  */
-export const completeConnection = async ( config, data ) => {
+export const completeConnection = async ( config, data, placement ) => {
 	const { body } = await restFetch(
 		config.completeURL,
 		{
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify( data ),
+			body: JSON.stringify( { ...data, placement } ),
 		},
 		config,
 		config.i18n.failed

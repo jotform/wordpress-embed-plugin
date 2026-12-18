@@ -74,6 +74,7 @@ function connect() {
 	}
 	if ( ! popup ) {
 		popup = createConnectionPopup( settings.connect, {
+			placement: 'block',
 			onBusy: ( busy ) => update( { busy } ),
 			onStatus: ( message, isError ) => update( { message, isError } ),
 			onConnected: () => {
