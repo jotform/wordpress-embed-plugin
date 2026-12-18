@@ -2,7 +2,7 @@ import { openSignIn, completeConnection } from './sign-in';
 
 export function createConnectionPopup(
 	config,
-	{ onStatus, onBusy, onConnected }
+	{ placement, onStatus, onBusy, onConnected }
 ) {
 	let signIn = null;
 	let destroyed = false;
@@ -13,7 +13,7 @@ export function createConnectionPopup(
 		onBusy( true );
 		onStatus( config.i18n.connecting, false );
 		try {
-			await completeConnection( config, data );
+			await completeConnection( config, data, placement );
 			if ( ! destroyed ) {
 				onConnected();
 			}

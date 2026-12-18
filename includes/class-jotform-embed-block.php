@@ -107,6 +107,7 @@ class Jotform_Embed_Block {
         wp_localize_script(self::SCRIPT_HANDLE, 'jotformBlockSettings', array(
             'formPicker' => array(
                 'formsURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/forms')),
+                'eventURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/event')),
                 'nonce' => wp_create_nonce('wp_rest'),
                 'nonceURL' => Jotform_Embed_Connection::nonceURL(),
             ),

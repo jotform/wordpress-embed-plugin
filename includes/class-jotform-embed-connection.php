@@ -52,6 +52,11 @@ class Jotform_Embed_Connection {
             'args' => array(
                 'key' => array('type' => 'string', 'required' => true),
                 'origin' => array('type' => 'string', 'required' => true),
+                'placement' => array(
+                    'type' => 'string',
+                    'enum' => Jotform_Embed_Events::CONNECT_PLACEMENTS,
+                    'validate_callback' => 'rest_validate_request_arg',
+                ),
             ),
         ));
     }
@@ -121,6 +126,8 @@ class Jotform_Embed_Connection {
         if ($connection['server'] === Jotform_Embed_Servers::ENTERPRISE) {
             Jotform_Embed_Token_Store::rememberEmbedHost($connection['host']);
         }
+        $placement = (string) $request->get_param('placement');
+        Jotform_Embed_Events::send('account_connected', $placement !== '' ? array('placement' => $placement) : array());
 
         return rest_ensure_response(array(
             'connected' => true,
@@ -189,6 +196,7 @@ class Jotform_Embed_Connection {
             wp_die(esc_html__('Sorry, you are not allowed to manage the Jotform connection.', 'embed-form'), '', array('response' => 403));
         }
 
+        Jotform_Embed_Events::send('account_disconnected');
         Jotform_Embed_Token_Store::clear();
         wp_safe_redirect(add_query_arg('jotform_notice', 'disconnected', Jotform_Embed_Settings_Page::url()));
         exit;

@@ -33,7 +33,11 @@ const connect = ( { onAuthorizing, onConnected, onFailed, onClosed } ) => {
 			onAuthorizing();
 			let result;
 			try {
-				result = await completeConnection( config.connect, data );
+				result = await completeConnection(
+					config.connect,
+					data,
+					'picker'
+				);
 			} catch ( error ) {
 				onFailed( error.message );
 				return;

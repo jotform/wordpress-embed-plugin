@@ -2,6 +2,7 @@ import { __ } from './i18n';
 import { element, button } from './dom';
 import { jotformIcon } from './icons';
 import { fetchForms } from './api';
+import { track } from './track';
 import { Modal } from './components/modal';
 import { createSearchField } from './components/search-field';
 import { createFormList } from './components/form-list';
@@ -28,13 +29,13 @@ const LOAD_MORE_THRESHOLD = 200;
  */
 export class FormPicker {
 	/**
-	 * @param {Object}                            options
-	 * @param {{formsURL: string, nonce: string}} options.endpoint       The jotform/v1/forms route.
-	 * @param {(form: Object) => void}            options.onSelect       Runs after the picker closes with a form.
-	 * @param {() => void}                        options.onCancel       Runs after the picker closes without one.
-	 * @param {(() => void)|null}                 options.onConnect      Starts sign-in; null when the user can't connect.
-	 * @param {() => void}                        options.onDisconnected The site's connection is missing or rejected.
-	 * @param {() => string}                      options.createFormURL  Jotform's create form page; empty hides the link.
+	 * @param {Object}                                               options
+	 * @param {{formsURL: string, eventURL?: string, nonce: string}} options.endpoint       The jotform/v1 forms and event routes.
+	 * @param {(form: Object) => void}                               options.onSelect       Runs after the picker closes with a form.
+	 * @param {() => void}                                           options.onCancel       Runs after the picker closes without one.
+	 * @param {(() => void)|null}                                    options.onConnect      Starts sign-in; null when the user can't connect.
+	 * @param {() => void}                                           options.onDisconnected The site's connection is missing or rejected.
+	 * @param {() => string}                                         options.createFormURL  Jotform's create form page; empty hides the link.
 	 */
 	constructor( {
 		endpoint,
@@ -89,7 +90,9 @@ export class FormPicker {
 		} );
 		this.list = createFormList( {
 			emptyState: () =>
-				createNotFoundState( { action: this.createLink() } ),
+				createNotFoundState( {
+					action: this.createLink( 'not_found' ),
+				} ),
 			onSelectionChange: ( form ) => {
 				this.continueButton.disabled = form === null;
 			},
@@ -129,6 +132,7 @@ export class FormPicker {
 		this.isOpen = true;
 		window.addEventListener( 'focus', this.handleReturn );
 		this.modal.open();
+		track( this.endpoint, 'picker_opened' );
 	}
 
 	cancel() {
@@ -139,6 +143,7 @@ export class FormPicker {
 
 	confirm( form ) {
 		if ( this.finish() ) {
+			track( this.endpoint, 'form_inserted', { formID: form.id } );
 			this.onSelect( form );
 		}
 	}
@@ -162,9 +167,10 @@ export class FormPicker {
 	/**
 	 * A form created in the new tab shows up in the list when the user comes back.
 	 *
+	 * @param {'toolbar'|'no_forms'|'not_found'} placement Where the link is shown.
 	 * @return {HTMLAnchorElement|null} Null when the connected account's domain isn't known.
 	 */
-	createLink() {
+	createLink( placement ) {
 		const href = this.createFormURL();
 		if ( ! href ) {
 			return null;
@@ -174,6 +180,7 @@ export class FormPicker {
 			label: __( 'Create form', 'embed-form' ),
 			onClick: () => {
 				this.reloadOnReturn = true;
+				track( this.endpoint, 'create_form_clicked', { placement } );
 			},
 		} );
 	}
@@ -291,7 +298,7 @@ export class FormPicker {
 		);
 		if ( ! this.isShowingList() ) {
 			this.create.replaceChildren(
-				...[ this.createLink() ].filter( Boolean )
+				...[ this.createLink( 'toolbar' ) ].filter( Boolean )
 			);
 			this.showContent( [ this.listView ], { listHeight: true } );
 		} else if ( listHadFocus ) {
@@ -419,7 +426,7 @@ export class FormPicker {
 	showEmptyAccount() {
 		this.continueButton.disabled = true;
 		this.showContent(
-			[ createNoFormsState( { action: this.createLink() } ) ],
+			[ createNoFormsState( { action: this.createLink( 'no_forms' ) } ) ],
 			{ listHeight: true }
 		);
 	}

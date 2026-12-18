@@ -27,7 +27,7 @@ domReady( () => {
 	const connect = async ( data ) => {
 		showStatus( config.i18n.connecting, false );
 		try {
-			await completeConnection( config, data );
+			await completeConnection( config, data, 'settings' );
 			window.location.assign( config.connectedURL );
 		} catch ( error ) {
 			setBusy( false );
