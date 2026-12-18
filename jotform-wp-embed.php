@@ -4,7 +4,7 @@
  * Description:       Create and embed secure online forms in WordPress using Jotform’s drag-and-drop builder, with PCI and HIPAA compliance and full data-security support.
  * Requires at least: 5.3
  * Requires PHP:      7.4
- * Version:           1.4.3
+ * Version:           1.4.4
  * Author:            Jotform
  * Author URI:        https://www.jotform.com
  * License:           GNU General Public License v3
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit(0);
 }
 
-define('JOTFORM_EMBED_VERSION', '1.4.3');
+define('JOTFORM_EMBED_VERSION', '1.4.4');
 define('JOTFORM_EMBED_FILE', __FILE__);
 define('JOTFORM_EMBED_PATH', plugin_dir_path(__FILE__));
 

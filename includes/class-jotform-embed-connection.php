@@ -30,10 +30,6 @@ class Jotform_Embed_Connection {
             return array('connected' => false, 'needsReconnect' => false, 'workspaceURL' => '', 'createFormURL' => '');
         }
         $needsReconnect = !empty($connection['needsReconnect']);
-        if (!$needsReconnect && Jotform_Embed_Token_Store::getApiKey() === null) {
-            Jotform_Embed_Token_Store::markNeedsReconnect();
-            $needsReconnect = true;
-        }
         $status = array(
             'connected' => true,
             'needsReconnect' => $needsReconnect,
@@ -126,9 +122,6 @@ class Jotform_Embed_Connection {
             return $account;
         }
 
-        if (!Jotform_Embed_Token_Store::saveApiKey($apiKey)) {
-            return self::error('failed');
-        }
         $user = $account['user'];
         $connection = array(
             'server' => $account['server'],
@@ -139,7 +132,9 @@ class Jotform_Embed_Connection {
             'connectedAt' => time(),
             'needsReconnect' => false,
         );
-        Jotform_Embed_Token_Store::saveConnection($connection);
+        if (!Jotform_Embed_Token_Store::saveConnection($connection, $apiKey)) {
+            return self::error('storage');
+        }
         if ($connection['server'] === Jotform_Embed_Servers::ENTERPRISE) {
             Jotform_Embed_Token_Store::rememberEmbedHost($connection['host']);
         }
@@ -220,13 +215,12 @@ class Jotform_Embed_Connection {
 
     public static function disconnectAccount() {
         // The event needs the original credentials, but must only be sent after successful cleanup.
-        $connection = Jotform_Embed_Token_Store::getConnection();
-        $apiKey = Jotform_Embed_Token_Store::getApiKey();
+        $credentials = Jotform_Embed_Token_Store::getCredentials();
         if (!Jotform_Embed_Token_Store::clear()) {
             return false;
         }
-        if ($connection !== null && empty($connection['needsReconnect']) && $apiKey !== null) {
-            Jotform_Embed_Events::sendDisconnected($connection['host'], $apiKey);
+        if (!is_wp_error($credentials)) {
+            Jotform_Embed_Events::sendDisconnected($credentials['host'], $credentials['apiKey']);
         }
         return true;
     }
@@ -238,6 +232,7 @@ class Jotform_Embed_Connection {
     private static function error($code) {
         $errors = array(
             'account' => array(400, __('We couldn’t load your Jotform account. Please try again.', 'embed-form')),
+            'storage' => array(500, __('WordPress couldn’t save the Jotform connection. Please try again.', 'embed-form')),
             'unreachable' => array(502, __('Jotform couldn’t be reached. Please try again.', 'embed-form')),
             'failed' => array(400, __('Jotform couldn’t complete the connection. Please try again.', 'embed-form')),
         );

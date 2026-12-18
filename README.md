@@ -29,7 +29,8 @@ Existing sites depend on these, so keep them unchanged:
 
 Admins connect a Jotform account on the Jotform settings page (`admin.php?page=jotform-embed`). **Connect to Jotform** opens Jotform's sign-in in a window. After the admin allows access, the plugin receives an API key, checks it with the Jotform API and saves it. US, EU, HIPAA and Jotform Enterprise accounts are supported; Enterprise admins choose **Login with Enterprise** in the sign-in window.
 
-- The key is stored encrypted and is only used on the server; it's never sent back to the browser.
+- The sign-in popup passes the key to the admin's browser, which forwards it to WordPress. The server stores it encrypted and never returns the saved key to the browser.
+- One site option stores the encrypted key and account together. Each API request reads the host and key from the same record. Sites running pre-release builds with a separate key option must reconnect once because the old key cannot be reliably matched to the saved host. A successful connection removes the old key. Existing embeds keep working.
 - All authenticated Jotform API requests use the `APIKEY` header, including theme
   style updates. Backend authorization checks the key's access to the form.
 - Disconnecting and uninstalling delete the key from the site. To revoke it on Jotform, delete it in the account's API settings, which the settings page links to. Each site of a network connects separately.
@@ -54,7 +55,7 @@ The ZIP and `release/` are ignored by Git. A build only refreshes `build/`;
 run `pnpm prepare-svn` or `pnpm plugin-zip` to refresh the corresponding release
 output. No custom Babel configuration or webpack output path is needed.
 
-## Gutenberg block (in development)
+## Gutenberg block
 
 `src/jotform-block/init.js` registers `jotform/form`, while
 `src/jotform-block/index.js` contains its React editor component. The shared
@@ -180,10 +181,10 @@ WordPress.org SVN (`https://plugins.svn.wordpress.org/embed-form/`) receives plu
 release/svn/
   trunk/       # plugin files for SVN trunk/, with the next version
   assets/      # WordPress.org listing icons, banner and screenshots
-  tags/1.4.4/  # same snapshot as trunk/ when the source Stable tag is 1.4.3
+  tags/1.4.5/  # same snapshot as trunk/ when the source Stable tag is 1.4.4
 ```
 
-The command reads `Stable tag` from the source `readme.txt` and increments the patch component (`1.4.3` becomes `1.4.4`, `1.4.9` becomes `1.4.10`). It stops unless the PHP header, `JOTFORM_EMBED_VERSION`, the readme and the Classic Editor metadata carry the same `major.minor.patch` version, and unless every release file is committed: files are copied from the working tree, so local edits such as a development host would otherwise be released.
+The command reads `Stable tag` from the source `readme.txt` and increments the patch component (`1.4.4` becomes `1.4.5`, `1.4.9` becomes `1.4.10`). It checks that the PHP header, `JOTFORM_EMBED_VERSION`, the readme and the Classic Editor metadata carry the same `major.minor.patch` version. All plugin files and listing images must be committed before packaging.
 
 Only the prepared files receive the next version; the source stays at the current version, so rerunning the command prepares the same version again. The command never touches the SVN working copy, never connects to SVN and does not check whether the tag already exists. It reports a missing changelog entry for the next version instead of inventing one.
 
@@ -200,6 +201,6 @@ After the release, bump the source to the released version and commit it before 
 - `Version:` in the plugin header of `jotform-wp-embed.php`
 - `JOTFORM_EMBED_VERSION` in `jotform-wp-embed.php` (cache-busting `?ver=` for scripts loaded without a build asset file)
 - `Stable tag` and a new `Changelog` entry in `readme.txt`
-- `version` in `getInfo` in `jotform-wp-embed.js` (informational only)
+- `Version:` and `version` in `getInfo` in `jotform-wp-embed.js` (informational only)
 
 Scripts in `build/` don't use this number; their version comes from the hash in the generated `*.asset.php` file.
