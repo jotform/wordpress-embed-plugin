@@ -1,7 +1,6 @@
 /* @jsxRuntime classic */
 import * as React from '@wordpress/element';
-import { InspectorControls } from '@wordpress/block-editor';
-import { Button, Notice, PanelBody } from '@wordpress/components';
+import { Button, Modal, Notice, PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import JotformLogo from './jotform-logo';
 import accountStatus from '../assets/account-status.svg';
@@ -102,14 +101,172 @@ export default function ConnectAccount( { connection } ) {
 	);
 }
 
-export function ConnectAccountInspector( { connection } ) {
+function AccountProfile( { account } ) {
+	const { name, username, email } = account || {};
+	const displayName = name || username || __( 'Jotform', 'embed-form' );
+	const details = email || ( name && name !== username ? username : '' );
+	const words = displayName.trim().split( /\s+/ );
+	const firstInitial = Array.from( words[ 0 ] )[ 0 ] || '';
+	const lastInitial =
+		words.length > 1 ? Array.from( words[ words.length - 1 ] )[ 0 ] : '';
+
 	return (
-		<InspectorControls>
-			<PanelBody
-				className="jotform-block-account-panel"
-				title={ __( 'Jotform account', 'embed-form' ) }
-				initialOpen
-			>
+		<div className="jotform-block-account__profile">
+			<span className="jotform-block-account__avatar" aria-hidden="true">
+				{ ( firstInitial + lastInitial ).toLocaleUpperCase() }
+			</span>
+			<div className="jotform-block-account__identity">
+				<span
+					className="jotform-block-account__name"
+					title={ displayName }
+				>
+					{ displayName }
+				</span>
+				{ details && <span title={ details }>{ details }</span> }
+			</div>
+		</div>
+	);
+}
+
+function DisconnectDialog( { connection, onClose } ) {
+	const [ error, setError ] = React.useState( '' );
+	const { disconnecting } = connection;
+	const close = () => {
+		if ( ! disconnecting ) {
+			onClose();
+		}
+	};
+	const confirm = async () => {
+		setError( '' );
+		try {
+			await connection.disconnect();
+		} catch ( requestError ) {
+			setError(
+				requestError.message ||
+					__(
+						'Couldn’t disconnect Jotform. Please try again.',
+						'embed-form'
+					)
+			);
+		}
+	};
+
+	return (
+		<Modal
+			title={ __( 'Disconnect Jotform?', 'embed-form' ) }
+			className="jotform-disconnect-dialog"
+			overlayClassName="jotform-disconnect-overlay"
+			onRequestClose={ close }
+			isDismissible={ ! disconnecting }
+			shouldCloseOnEsc={ ! disconnecting }
+			shouldCloseOnClickOutside={ ! disconnecting }
+		>
+			<div className="jotform-disconnect-dialog__body">
+				<AccountProfile account={ connection.account } />
+				<p>
+					{ __(
+						'If you disconnect your account, Jotform will be removed from this site for everyone.',
+						'embed-form'
+					) }
+				</p>
+				<ul>
+					<li>
+						{ __(
+							'Forms already on your pages keep working and collecting submissions.',
+							'embed-form'
+						) }
+					</li>
+					<li>
+						{ __(
+							'You can’t add or change Jotform blocks until you connect again.',
+							'embed-form'
+						) }
+					</li>
+					<li>
+						{ __(
+							'Your forms and submissions stay in your Jotform account.',
+							'embed-form'
+						) }
+					</li>
+				</ul>
+				{ error && (
+					<Notice status="error" isDismissible={ false }>
+						{ error }
+					</Notice>
+				) }
+				<div className="jotform-disconnect-dialog__actions">
+					<Button disabled={ disconnecting } onClick={ close }>
+						{ __( 'Cancel', 'embed-form' ) }
+					</Button>
+					<Button
+						isPrimary
+						isDestructive
+						isBusy={ disconnecting }
+						disabled={ disconnecting }
+						onClick={ confirm }
+					>
+						{ disconnecting
+							? __( 'Disconnecting…', 'embed-form' )
+							: __( 'Disconnect', 'embed-form' ) }
+					</Button>
+				</div>
+			</div>
+		</Modal>
+	);
+}
+
+function ConnectedAccount( { connection } ) {
+	const [ showDisconnect, setShowDisconnect ] = React.useState( false );
+
+	return (
+		<div className="jotform-block-account__content">
+			<div className="jotform-block-account__row">
+				<AccountProfile account={ connection.account } />
+				<Button
+					isDestructive
+					className="jotform-block-account__disconnect"
+					disabled={ connection.busy || connection.disconnecting }
+					aria-haspopup="dialog"
+					onClick={ () => setShowDisconnect( true ) }
+				>
+					{ __( 'Disconnect', 'embed-form' ) }
+				</Button>
+			</div>
+			<p className="jotform-block-account__help">
+				{ __(
+					'Disconnecting removes Jotform’s connection to this site. Forms already on your pages keep working.',
+					'embed-form'
+				) }
+			</p>
+			{ connection.isError && connection.message && (
+				<Notice status="error" isDismissible={ false }>
+					{ connection.message }
+				</Notice>
+			) }
+			{ showDisconnect && (
+				<DisconnectDialog
+					connection={ connection }
+					onClose={ () => setShowDisconnect( false ) }
+				/>
+			) }
+		</div>
+	);
+}
+
+export function AccountPanel( { connection } ) {
+	if ( connection.connected && ! connection.canConnect ) {
+		return null;
+	}
+
+	return (
+		<PanelBody
+			className={ `jotform-block-account-panel${ connection.connected ? ' jotform-block-account-panel--connected' : '' }` }
+			title={ __( 'Jotform account', 'embed-form' ) }
+			initialOpen
+		>
+			{ connection.connected ? (
+				<ConnectedAccount connection={ connection } />
+			) : (
 				<div className="jotform-block-connect jotform-block-connect--inspector">
 					<p className="jotform-block-connect__status">
 						<img
@@ -128,7 +285,7 @@ export function ConnectAccountInspector( { connection } ) {
 					</p>
 					<ConnectButton connection={ connection } />
 				</div>
-			</PanelBody>
-		</InspectorControls>
+			) }
+		</PanelBody>
 	);
 }

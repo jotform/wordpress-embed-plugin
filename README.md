@@ -71,10 +71,10 @@ WordPress icon.
 
 The editor checks the site's Jotform connection. Without a connection, or when
 reconnection is needed, an empty block shows the Connect screen. A block with a
-saved form previews it from its saved attributes, and the inspector shows the
-Jotform account panel until the site is connected. Administrators can open the
-same OAuth popup used on the Jotform account page. Other editors are asked to
-contact an administrator. Connecting updates all
+saved form previews it from its saved attributes. Administrators can open the
+same OAuth popup from the inspector's Jotform account panel. Other editors are
+asked to contact an administrator. Once connected, the panel shows administrators
+the connected profile and a Disconnect action with a confirmation dialog. Connecting updates all
 Jotform blocks in the editor without reloading or clearing saved attributes.
 Returning from another browser tab also refreshes the connection status, so a connection
 completed on the account page is picked up automatically.

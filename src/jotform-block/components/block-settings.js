@@ -1,6 +1,5 @@
 /* @jsxRuntime classic */
 import * as React from '@wordpress/element';
-import { InspectorControls } from '@wordpress/block-editor';
 import {
 	Button,
 	ButtonGroup,
@@ -98,16 +97,14 @@ export default function BlockSettings( {
 } ) {
 	if ( ! form ) {
 		return (
-			<InspectorControls>
-				<PanelBody title={ __( 'Settings', 'embed-form' ) } initialOpen>
-					<p className="jotform-block-settings__help">
-						{ __(
-							'Select a form to see display and behaviour settings.',
-							'embed-form'
-						) }
-					</p>
-				</PanelBody>
-			</InspectorControls>
+			<PanelBody title={ __( 'Settings', 'embed-form' ) } initialOpen>
+				<p className="jotform-block-settings__help">
+					{ __(
+						'Select a form to see display and behaviour settings.',
+						'embed-form'
+					) }
+				</p>
+			</PanelBody>
 		);
 	}
 
@@ -141,138 +138,125 @@ export default function BlockSettings( {
 	];
 
 	return (
-		<InspectorControls>
-			<div className="jotform-block-settings">
-				<SettingsSection title={ __( 'Form', 'embed-form' ) }>
-					<div className="jotform-block-settings__form-row">
-						<div className="jotform-block-settings__form-name">
-							<img
-								src={ formIcon }
-								alt=""
-								width="24"
-								height="24"
-							/>
-							<span title={ form.title || attributes.formTitle }>
-								{ form.title || attributes.formTitle }
-							</span>
-						</div>
-						<a
-							href={ form.editUrl }
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							{ __( 'Edit form ↗', 'embed-form' ) }
-						</a>
+		<div className="jotform-block-settings">
+			<SettingsSection title={ __( 'Form', 'embed-form' ) }>
+				<div className="jotform-block-settings__form-row">
+					<div className="jotform-block-settings__form-name">
+						<img src={ formIcon } alt="" width="24" height="24" />
+						<span title={ form.title || attributes.formTitle }>
+							{ form.title || attributes.formTitle }
+						</span>
 					</div>
-					<Button
-						isSecondary
-						className="jotform-block-settings__change-form"
-						onClick={ onOpenPicker }
+					<a
+						href={ form.editUrl }
+						target="_blank"
+						rel="noopener noreferrer"
 					>
-						{ __( 'Change form', 'embed-form' ) }
-					</Button>
-				</SettingsSection>
-				<SettingsSection
-					title={ __( 'Display', 'embed-form' ) }
-					collapsible
+						{ __( 'Edit form ↗', 'embed-form' ) }
+					</a>
+				</div>
+				<Button
+					isSecondary
+					className="jotform-block-settings__change-form"
+					onClick={ onOpenPicker }
 				>
-					<ThemeStylesSetting
-						key={ formId }
-						formId={ formId }
-						applied={ attributes.themeStylesFormId === formId }
-						onApplied={ onThemeApplied }
-					/>
-					<ToggleControl
-						label={ __( 'Transparent background', 'embed-form' ) }
-						checked={ ! showBackground }
-						onChange={ ( value ) =>
-							setAttributes( { showBackground: ! value } )
-						}
-					/>
-				</SettingsSection>
-				<SettingsSection
-					title={ __( 'Dimensions', 'embed-form' ) }
-					collapsible
-				>
-					<SelectControl
-						label={ __( 'Size', 'embed-form' ) }
-						value={ align || '' }
-						options={ [
-							{
-								label: __( 'Default width', 'embed-form' ),
-								value: '',
-							},
-							{
-								label: __( 'Wide width', 'embed-form' ),
-								value: 'wide',
-							},
-							{
-								label: __( 'Custom', 'embed-form' ),
-								value: 'full',
-							},
-						] }
-						onChange={ ( value ) =>
-							setAttributes( { align: value } )
-						}
-					/>
-					{ isCustom && customWidth !== undefined && (
-						<PixelControl
-							label={ __( 'Width', 'embed-form' ) }
-							min={ 1 }
-							max={ 10000 }
-							value={ customWidth }
-							onChange={ ( value ) =>
-								setAttributes( { customWidth: value } )
-							}
-						/>
-					) }
+					{ __( 'Change form', 'embed-form' ) }
+				</Button>
+			</SettingsSection>
+			<SettingsSection
+				title={ __( 'Display', 'embed-form' ) }
+				collapsible
+			>
+				<ThemeStylesSetting
+					key={ formId }
+					formId={ formId }
+					applied={ attributes.themeStylesFormId === formId }
+					onApplied={ onThemeApplied }
+				/>
+				<ToggleControl
+					label={ __( 'Transparent background', 'embed-form' ) }
+					checked={ ! showBackground }
+					onChange={ ( value ) =>
+						setAttributes( { showBackground: ! value } )
+					}
+				/>
+			</SettingsSection>
+			<SettingsSection
+				title={ __( 'Dimensions', 'embed-form' ) }
+				collapsible
+			>
+				<SelectControl
+					label={ __( 'Size', 'embed-form' ) }
+					value={ align || '' }
+					options={ [
+						{
+							label: __( 'Default width', 'embed-form' ),
+							value: '',
+						},
+						{
+							label: __( 'Wide width', 'embed-form' ),
+							value: 'wide',
+						},
+						{
+							label: __( 'Custom', 'embed-form' ),
+							value: 'full',
+						},
+					] }
+					onChange={ ( value ) => setAttributes( { align: value } ) }
+				/>
+				{ isCustom && customWidth !== undefined && (
 					<PixelControl
-						label={ __( 'Height', 'embed-form' ) }
-						min={ 200 }
-						max={ 3000 }
-						value={
-							fitToForm ? formHeight : ( height ?? formHeight )
-						}
-						disabled={ fitToForm }
+						label={ __( 'Width', 'embed-form' ) }
+						min={ 1 }
+						max={ 10000 }
+						value={ customWidth }
 						onChange={ ( value ) =>
-							setAttributes( { height: value } )
+							setAttributes( { customWidth: value } )
 						}
 					/>
-					{ isCustom && (
-						<fieldset className="jotform-block-settings__group">
-							<legend>{ __( 'Alignment', 'embed-form' ) }</legend>
-							<ButtonGroup
-								className="jotform-block-settings__segments"
-								aria-label={ __( 'Alignment', 'embed-form' ) }
-							>
-								{ alignments.map( ( item ) => (
-									<Button
-										key={ item.value }
-										label={ item.label }
-										isPressed={ alignment === item.value }
-										onClick={ () =>
-											setAttributes( {
-												alignment: item.value,
-											} )
-										}
-									>
-										<img src={ item.icon } alt="" />
-									</Button>
-								) ) }
-							</ButtonGroup>
-						</fieldset>
-					) }
-					<PixelControl
-						label={ __( 'Margin (top & bottom)', 'embed-form' ) }
-						min={ 0 }
-						max={ 300 }
-						value={ verticalMargin }
-						onChange={ ( value ) =>
-							setAttributes( { verticalMargin: value } )
-						}
-					/>
-				</SettingsSection>
-			</div>
-		</InspectorControls>
+				) }
+				<PixelControl
+					label={ __( 'Height', 'embed-form' ) }
+					min={ 200 }
+					max={ 3000 }
+					value={ fitToForm ? formHeight : ( height ?? formHeight ) }
+					disabled={ fitToForm }
+					onChange={ ( value ) => setAttributes( { height: value } ) }
+				/>
+				{ isCustom && (
+					<fieldset className="jotform-block-settings__group">
+						<legend>{ __( 'Alignment', 'embed-form' ) }</legend>
+						<ButtonGroup
+							className="jotform-block-settings__segments"
+							aria-label={ __( 'Alignment', 'embed-form' ) }
+						>
+							{ alignments.map( ( item ) => (
+								<Button
+									key={ item.value }
+									label={ item.label }
+									isPressed={ alignment === item.value }
+									onClick={ () =>
+										setAttributes( {
+											alignment: item.value,
+										} )
+									}
+								>
+									<img src={ item.icon } alt="" />
+								</Button>
+							) ) }
+						</ButtonGroup>
+					</fieldset>
+				) }
+				<PixelControl
+					label={ __( 'Margin (top & bottom)', 'embed-form' ) }
+					min={ 0 }
+					max={ 300 }
+					value={ verticalMargin }
+					onChange={ ( value ) =>
+						setAttributes( { verticalMargin: value } )
+					}
+				/>
+			</SettingsSection>
+		</div>
 	);
 }

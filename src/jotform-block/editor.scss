@@ -400,6 +400,177 @@ p.jotform-block-settings__help {
 	margin-bottom: 16px;
 }
 
+.jotform-block-account-panel--connected {
+	border-bottom: 1px solid var(--wpds-color-stroke-surface-neutral, #e0e0e0);
+
+	.components-panel > &.components-panel__body:last-child {
+		border-bottom-width: 1px;
+	}
+
+	&.is-opened > .components-panel__body-title {
+		margin-bottom: 0;
+	}
+
+	.components-panel__body-toggle {
+		line-height: 1.5;
+	}
+}
+
+.jotform-block-account {
+	&__content {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+
+		.components-notice {
+			margin: 0;
+		}
+	}
+
+	&__row,
+	&__profile {
+		display: flex;
+		align-items: center;
+	}
+
+	&__row {
+		gap: 16px;
+	}
+
+	&__profile {
+		flex: 1;
+		gap: 12px;
+		min-width: 0;
+	}
+
+	&__avatar {
+		display: grid;
+		flex: 0 0 32px;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background-color: #ff6100;
+		color: #fff;
+		font-size: 12px;
+		font-weight: 600;
+	}
+
+	&__identity,
+	&__help {
+		color: #757575;
+		font-size: 12px;
+		line-height: 1.5;
+	}
+
+	&__identity {
+		min-width: 0;
+
+		span {
+			display: block;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	&__name {
+		color: #1e1e1e;
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	&__help {
+		margin: 0;
+	}
+
+	&__disconnect.components-button {
+		flex-shrink: 0;
+		height: auto;
+		padding: 0;
+		font-size: 13px;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+}
+
+.jotform-disconnect-overlay.components-modal__screen-overlay {
+	background-color: rgba(30, 30, 30, 0.5);
+}
+
+.jotform-disconnect-dialog.components-modal__frame {
+	width: 420px;
+	min-width: 0;
+	max-width: calc(100% - 32px);
+	max-height: calc(100% - 32px);
+	margin: auto;
+	border-radius: 8px;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+
+	.components-modal__header {
+		height: 78px;
+		padding: 32px 24px 16px 32px;
+	}
+
+	.components-modal__header-heading {
+		font-size: 20px;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.components-modal__content {
+		margin-top: 78px;
+		padding: 0 32px 32px;
+	}
+}
+
+.jotform-disconnect-dialog {
+	&__body {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		font-size: 13px;
+		line-height: 1.5;
+
+		> p,
+		> ul,
+		> .components-notice {
+			margin: 0;
+		}
+
+		> p {
+			font-size: inherit;
+			line-height: inherit;
+		}
+
+		> ul {
+			padding-inline-start: 19px;
+			list-style: disc;
+		}
+
+		li {
+			margin: 0;
+		}
+
+		li + li {
+			margin-top: 6px;
+		}
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 12px;
+
+		.components-button {
+			min-height: 40px;
+			padding: 8px 12px;
+			font-weight: 600;
+		}
+	}
+}
+
 .jotform-block-settings {
 	&__controls {
 		display: flex;

@@ -19,7 +19,7 @@ class Jotform_Embed_Token_Store {
     const CIPHER_PREFIX = 'v1:';
 
     /**
-     * @return array{server: string, host: string, username: string, name: string, connectedAt: int, needsReconnect: bool}|null
+     * @return array{server: string, host: string, username: string, name: string, email?: string, connectedAt: int, needsReconnect: bool}|null
      */
     public static function getConnection() {
         $connection = get_option(self::CONNECTION_OPTION);
@@ -79,9 +79,41 @@ class Jotform_Embed_Token_Store {
         return true;
     }
 
+    /** @return bool True only when both options are absent from this site's database. */
     public static function clear() {
+        global $wpdb;
+
+        // A failed DELETE can still populate WordPress's negative option cache.
+        // Verify against the database and keep the account available for a retry if the key remains.
+        if (!delete_option(self::API_KEY_OPTION)) {
+            $keyCount = $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name = %s",
+                self::API_KEY_OPTION
+            ));
+            if ((string) $keyCount !== '0') {
+                wp_cache_delete('notoptions', 'options');
+                return false;
+            }
+        }
+
         delete_option(self::CONNECTION_OPTION);
-        delete_option(self::API_KEY_OPTION);
+        if (!self::isCleared()) {
+            wp_cache_delete('notoptions', 'options');
+            return false;
+        }
+        return true;
+    }
+
+    public static function isCleared() {
+        global $wpdb;
+
+        $remaining = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name IN (%s, %s)",
+            self::API_KEY_OPTION,
+            self::CONNECTION_OPTION
+        ));
+        // A failed verification query returns null, which must not count as zero.
+        return (string) $remaining === '0';
     }
 
     private static function key() {
