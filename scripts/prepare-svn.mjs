@@ -1,6 +1,8 @@
 import {
 	copyFileSync,
 	cpSync,
+	existsSync,
+	lstatSync,
 	mkdirSync,
 	readdirSync,
 	readFileSync,
@@ -75,7 +77,10 @@ const requireScripts = createRequire(
 );
 const packlist = requireScripts( 'npm-packlist' );
 // List files without creating an archive or running package lifecycle scripts.
-const files = packlist.sync( { path: root } );
+// npm-packlist always adds the developer README. WordPress uses readme.txt.
+const files = packlist
+	.sync( { path: root } )
+	.filter( ( file ) => file !== 'README.md' );
 const assets = readdirSync( join( root, 'assets' ), {
 	withFileTypes: true,
 } )
@@ -97,10 +102,23 @@ for ( const file of files ) {
 	}
 }
 
-// Files are copied from the working tree, so uncommitted edits would be released.
+// Ignored files are invisible to git status but can still be in the packlist.
+const releaseFiles = [
+	...files,
+	...assets.map( ( name ) => 'assets/' + name ),
+];
+execFileSync( 'git', [ 'ls-files', '--error-unmatch', '--', ...releaseFiles ], {
+	cwd: root,
+} );
+for ( const file of releaseFiles ) {
+	if ( ! lstatSync( join( root, file ) ).isFile() ) {
+		throw new Error( `Expected a regular release file: ${ file }` );
+	}
+}
+
 const uncommittedFiles = execFileSync(
 	'git',
-	[ 'status', '--porcelain', '--', ...files ],
+	[ 'status', '--porcelain', '--', ...releaseFiles ],
 	{ cwd: root, encoding: 'utf8' }
 ).trimEnd();
 if ( uncommittedFiles ) {
@@ -110,12 +128,24 @@ if ( uncommittedFiles ) {
 }
 
 // Only replace the generated staging directory; never change an SVN checkout.
+if ( existsSync( join( destination, '.svn' ) ) ) {
+	throw new Error( 'The staging directory is an SVN working copy.' );
+}
 rmSync( destination, { recursive: true, force: true } );
 for ( const file of files ) {
 	const target = join( trunk, file );
 	mkdirSync( dirname( target ), { recursive: true } );
 	copyFileSync( join( root, file ), target );
 }
+
+// Keep the build instructions but omit commands for repository-only scripts.
+const manifestPath = join( trunk, 'package.json' );
+const manifest = JSON.parse( readFileSync( manifestPath, 'utf8' ) );
+manifest.scripts = {
+	build: manifest.scripts.build,
+	start: manifest.scripts.start,
+};
+writeFileSync( manifestPath, JSON.stringify( manifest, null, 2 ) + '\n' );
 
 // Bump only the prepared files: repeating the command must not bump the source.
 writeFileSync(
