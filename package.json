@@ -12,7 +12,6 @@
     "jotform-wp-embed.php",
     "jotform.png",
     "readme.txt",
-    "scripts/prepare-svn.mjs",
     "src",
     "uninstall.php",
     "webpack.config.js"

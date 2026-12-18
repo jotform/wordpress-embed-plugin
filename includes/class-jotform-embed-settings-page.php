@@ -100,10 +100,6 @@ class Jotform_Embed_Settings_Page {
     private static function renderConnection(array $connection, $disconnectFailed) {
         // A partial disconnect needs a retry, even if the key has already been removed.
         $showReconnect = !$disconnectFailed && !empty($connection['needsReconnect']);
-        if (!$disconnectFailed && !$showReconnect && Jotform_Embed_Token_Store::getApiKey() === null) {
-            Jotform_Embed_Token_Store::markNeedsReconnect();
-            $showReconnect = true;
-        }
         $account = $connection['name'] !== '' ? $connection['name'] . ' (' . $connection['username'] . ')' : $connection['username'];
         ?>
         <h2><?php esc_html_e('Connection', 'embed-form'); ?></h2>
