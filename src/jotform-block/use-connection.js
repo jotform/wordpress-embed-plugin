@@ -10,9 +10,11 @@ const isConnected = ( status ) =>
 	Boolean( status?.connected && ! status.needsReconnect );
 let state = {
 	connected: isConnected( settings.connection ),
+	account: settings.connection?.account || null,
 	workspaceURL: settings.connection?.workspaceURL || '',
 	createFormURL: settings.connection?.createFormURL || '',
 	busy: false,
+	disconnecting: false,
 	message: '',
 	isError: false,
 };
@@ -20,6 +22,7 @@ const listeners = new Set();
 let popup;
 let statusVersion = 0;
 let stopRefreshing;
+let legacyAccount;
 
 export function getBlockDescription() {
 	return state.connected
@@ -47,16 +50,47 @@ function update( changes ) {
 	listeners.forEach( ( listener ) => listener( state ) );
 }
 
+async function getAccount( status ) {
+	const { account, workspaceURL } = status;
+	if ( ! account || account.email !== null || ! settings.connectionPath ) {
+		legacyAccount = undefined;
+		return account || null;
+	}
+
+	// Older connections have no saved email. Share the lookup across editor blocks and refreshes.
+	const key = `${ workspaceURL }/${ account.username }`;
+	if ( legacyAccount?.key !== key ) {
+		const email = apiFetch( { path: settings.connectionPath } )
+			.then( ( result ) =>
+				result.account?.username === account.username
+					? result.account.email
+					: ''
+			)
+			.catch( () => '' );
+		legacyAccount = { key, email };
+	}
+	return { ...account, email: await legacyAccount.email };
+}
+
 async function refresh( force = false ) {
-	if ( ( state.busy && force !== true ) || ! settings.statusURL ) {
+	if (
+		state.disconnecting ||
+		( state.busy && force !== true ) ||
+		! settings.statusURL
+	) {
 		return;
 	}
 	const version = ++statusVersion;
 	try {
 		const status = await apiFetch( { url: settings.statusURL } );
 		if ( version === statusVersion && listeners.size ) {
+			const account = await getAccount( status );
+			if ( version !== statusVersion || ! listeners.size ) {
+				return;
+			}
 			update( {
 				connected: isConnected( status ),
+				account,
 				workspaceURL: status.workspaceURL || '',
 				createFormURL: status.createFormURL || '',
 			} );
@@ -69,7 +103,7 @@ async function refresh( force = false ) {
 }
 
 function connect() {
-	if ( ! settings.canConnect || ! settings.connect ) {
+	if ( state.disconnecting || ! settings.canConnect || ! settings.connect ) {
 		return;
 	}
 	if ( ! popup ) {
@@ -82,6 +116,7 @@ function connect() {
 				++statusVersion;
 				update( {
 					connected: true,
+					account: null,
 					workspaceURL: '',
 					message: '',
 					isError: false,
@@ -91,6 +126,33 @@ function connect() {
 		} );
 	}
 	popup.open();
+}
+
+async function disconnect() {
+	if (
+		! state.connected ||
+		state.busy ||
+		state.disconnecting ||
+		! settings.canConnect ||
+		! settings.connectionPath
+	) {
+		return;
+	}
+	// Ignore a status read started before the disconnect request.
+	++statusVersion;
+	update( { disconnecting: true, message: '', isError: false } );
+	try {
+		await apiFetch( { path: settings.connectionPath, method: 'DELETE' } );
+		legacyAccount = undefined;
+		update( {
+			connected: false,
+			account: null,
+			workspaceURL: '',
+			createFormURL: '',
+		} );
+	} finally {
+		update( { disconnecting: false } );
+	}
 }
 
 // All Jotform blocks in the editor share the site's connection and one popup.
@@ -114,5 +176,11 @@ export default function useConnection() {
 			}
 		};
 	}, [] );
-	return { ...connection, canConnect: settings.canConnect, connect, refresh };
+	return {
+		...connection,
+		canConnect: settings.canConnect,
+		connect,
+		disconnect,
+		refresh,
+	};
 }

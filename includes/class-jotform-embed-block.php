@@ -114,6 +114,7 @@ class Jotform_Embed_Block {
             'connection' => Jotform_Embed_Connection::getStatus(),
             'canConnect' => current_user_can('manage_options'),
             'connect' => current_user_can('manage_options') ? Jotform_Embed_Connection::getClientConfig() : null,
+            'connectionPath' => '/' . Jotform_Embed_REST::NAMESPACE_V1 . '/connection',
             'statusURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/block/connection')),
             'contentSize' => self::getContentSize(),
             'canApplyThemeStyles' => Jotform_Embed_Theme_Styles::canApplyThemeStyles(),

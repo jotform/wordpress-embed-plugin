@@ -30,6 +30,13 @@ class Jotform_Embed_REST {
                 return current_user_can('manage_options');
             },
         ));
+        register_rest_route(self::NAMESPACE_V1, '/connection', array(
+            'methods' => WP_REST_Server::DELETABLE,
+            'callback' => array(__CLASS__, 'disconnect'),
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
+        ));
 
         register_rest_route(self::NAMESPACE_V1, '/forms', array(
             'methods' => WP_REST_Server::READABLE,
@@ -78,16 +85,29 @@ class Jotform_Embed_REST {
             return rest_ensure_response(array('connected' => false));
         }
 
+        $account = Jotform_Embed_Connection::accountProfile($connection);
+        if ($account['email'] === null && empty($connection['needsReconnect'])) {
+            // Existing connections may predate the stored email. Fetch it on demand for administrators.
+            $user = Jotform_Embed_API_Client::request('/user');
+            if (is_array($user) && ($user['username'] ?? '') === $connection['username']) {
+                $account['email'] = Jotform_Embed_Connection::accountEmail($user);
+            }
+        }
+
         return rest_ensure_response(array(
             'connected' => true,
             'needsReconnect' => !empty($connection['needsReconnect']),
             'server' => $connection['server'],
             'host' => $connection['host'],
-            'account' => array(
-                'username' => $connection['username'],
-                'name' => $connection['name'],
-            ),
+            'account' => $account,
         ));
+    }
+
+    public static function disconnect() {
+        if (!Jotform_Embed_Connection::disconnectAccount()) {
+            return new WP_Error('jotform_disconnect_failed', Jotform_Embed_Connection::disconnectErrorMessage(), array('status' => 500));
+        }
+        return rest_ensure_response(array('connected' => false));
     }
 
     /**

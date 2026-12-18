@@ -1,14 +1,12 @@
 /* @jsxRuntime classic */
 import * as React from '@wordpress/element';
-import { BlockControls } from '@wordpress/block-editor';
+import { BlockControls, InspectorControls } from '@wordpress/block-editor';
 import { Button, Notice, Spinner, Toolbar } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { useSavedFormPreview, useSelectedForm } from './use-forms';
 import useFormPicker from './use-form-picker';
 import FormSetup from './components/form-setup';
-import ConnectAccount, {
-	ConnectAccountInspector,
-} from './components/connect-account';
+import ConnectAccount, { AccountPanel } from './components/connect-account';
 import useConnection from './use-connection';
 import BlockSettings from './components/block-settings';
 import { connectFormResize } from './embed-resize';
@@ -298,18 +296,19 @@ export default function JotformBlock( {
 					</>
 				) }
 			</div>
-			{ connection.connected ? (
-				<BlockSettings
-					attributes={ attributes }
-					setAttributes={ setAttributes }
-					onOpenPicker={ openPicker }
-					form={ form }
-					formHeight={ formHeight }
-					onThemeApplied={ onThemeApplied }
-				/>
-			) : (
-				<ConnectAccountInspector connection={ connection } />
-			) }
+			<InspectorControls>
+				{ connection.connected && (
+					<BlockSettings
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						onOpenPicker={ openPicker }
+						form={ form }
+						formHeight={ formHeight }
+						onThemeApplied={ onThemeApplied }
+					/>
+				) }
+				<AccountPanel connection={ connection } />
+			</InspectorControls>
 		</>
 	);
 }

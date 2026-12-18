@@ -23,7 +23,7 @@ class Jotform_Embed_Connection {
         return self::clientConfig();
     }
 
-    /** Connection status for editors, without the administrator-only account details. */
+    /** Connection status for editors. Only site administrators receive account details. */
     public static function getStatus() {
         $connection = Jotform_Embed_Token_Store::getConnection();
         if ($connection === null) {
@@ -34,12 +34,28 @@ class Jotform_Embed_Connection {
             Jotform_Embed_Token_Store::markNeedsReconnect();
             $needsReconnect = true;
         }
-        return array(
+        $status = array(
             'connected' => true,
             'needsReconnect' => $needsReconnect,
             'workspaceURL' => Jotform_Embed_Servers::workspaceURL($connection['host']),
             'createFormURL' => self::createFormURL($connection),
         );
+        if (!$needsReconnect && current_user_can('manage_options')) {
+            $status['account'] = self::accountProfile($connection);
+        }
+        return $status;
+    }
+
+    public static function accountProfile(array $connection) {
+        return array(
+            'username' => $connection['username'],
+            'name' => $connection['name'],
+            'email' => $connection['email'] ?? null,
+        );
+    }
+
+    public static function accountEmail(array $user) {
+        return isset($user['email']) && is_string($user['email']) ? sanitize_email($user['email']) : '';
     }
 
     public static function registerRoutes() {
@@ -119,6 +135,7 @@ class Jotform_Embed_Connection {
             'host' => $account['host'],
             'username' => sanitize_user((string) $user['username']),
             'name' => isset($user['name']) ? sanitize_text_field((string) $user['name']) : '',
+            'email' => self::accountEmail($user),
             'connectedAt' => time(),
             'needsReconnect' => false,
         );
@@ -196,10 +213,26 @@ class Jotform_Embed_Connection {
             wp_die(esc_html__('Sorry, you are not allowed to manage the Jotform connection.', 'embed-form'), '', array('response' => 403));
         }
 
-        Jotform_Embed_Events::send('account_disconnected');
-        Jotform_Embed_Token_Store::clear();
-        wp_safe_redirect(add_query_arg('jotform_notice', 'disconnected', Jotform_Embed_Settings_Page::url()));
+        $notice = self::disconnectAccount() ? 'disconnected' : 'disconnect_failed';
+        wp_safe_redirect(add_query_arg('jotform_notice', $notice, Jotform_Embed_Settings_Page::url()));
         exit;
+    }
+
+    public static function disconnectAccount() {
+        // The event needs the original credentials, but must only be sent after successful cleanup.
+        $connection = Jotform_Embed_Token_Store::getConnection();
+        $apiKey = Jotform_Embed_Token_Store::getApiKey();
+        if (!Jotform_Embed_Token_Store::clear()) {
+            return false;
+        }
+        if ($connection !== null && empty($connection['needsReconnect']) && $apiKey !== null) {
+            Jotform_Embed_Events::sendDisconnected($connection['host'], $apiKey);
+        }
+        return true;
+    }
+
+    public static function disconnectErrorMessage() {
+        return __('Couldn’t disconnect Jotform. Please try again.', 'embed-form');
     }
 
     private static function error($code) {

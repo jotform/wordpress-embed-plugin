@@ -72,14 +72,19 @@ class Jotform_Embed_API_Client {
             return false;
         }
 
-        wp_safe_remote_post(Jotform_Embed_Servers::apiBase($connection['host']) . $path, array(
+        self::postWithKeyWithoutResponse($connection['host'], $path, $apiKey, $fields);
+        return true;
+    }
+
+    /** Sends a non-blocking POST with credentials captured before disconnecting. */
+    public static function postWithKeyWithoutResponse($host, $path, $apiKey, $fields) {
+        wp_safe_remote_post(Jotform_Embed_Servers::apiBase($host) . $path, array(
             'timeout' => self::NO_RESPONSE_TIMEOUT,
             'blocking' => false,
             'redirection' => 0,
             'headers' => array('APIKEY' => $apiKey),
             'body' => $fields,
         ));
-        return true;
     }
 
     private static function send($host, $path, $apiKey, $query, $method) {

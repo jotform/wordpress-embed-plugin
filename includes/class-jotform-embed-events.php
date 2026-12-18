@@ -69,11 +69,24 @@ class Jotform_Embed_Events {
      * @param array<string, string> $data formID or placement.
      */
     public static function send($event, $data = array()) {
-        Jotform_Embed_API_Client::postWithoutResponse(self::API_PATH, array_merge($data, array(
+        Jotform_Embed_API_Client::postWithoutResponse(self::API_PATH, self::eventFields($event, $data));
+    }
+
+    public static function sendDisconnected($host, $apiKey) {
+        Jotform_Embed_API_Client::postWithKeyWithoutResponse(
+            $host,
+            self::API_PATH,
+            $apiKey,
+            self::eventFields('account_disconnected', array())
+        );
+    }
+
+    private static function eventFields($event, $data) {
+        return array_merge($data, array(
             'event' => $event,
             'pluginVersion' => JOTFORM_EMBED_VERSION,
             'wpVersion' => self::wordPressVersion(),
-        )));
+        ));
     }
 
     /** The release number without development suffixes such as -beta1 or -src. */
