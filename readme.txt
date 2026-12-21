@@ -161,10 +161,9 @@ If you have any additional questions or concerns regarding Jotform, please refer
 == Changelog ==
 
 = 1.4.5 =
-* Connect a Jotform account with OAuth and reconnect or disconnect without removing existing embeds.
-* Add a Jotform block with a live preview, sizing, transparent background and WordPress theme styles.
+* Add Gutenberg support with a Jotform block featuring a live preview, sizing, transparent background and WordPress theme styles.
+* Support Jotform Enterprise login and embedding forms from Enterprise accounts.
 * Search and select forms in a shared, mobile-friendly picker for the block and Classic editors.
-* Report account connection and form picker usage events to Jotform.
 
 = 1.4.4 =
 * Signup issue resolved
