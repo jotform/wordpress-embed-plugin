@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
 class Jotform_Embed_Token_Store {
 
     const CONNECTION_OPTION = 'jotform_embed_connection';
+    // Only used to remove keys left by pre-release builds with split storage.
     const API_KEY_OPTION = 'jotform_embed_api_key';
     /** Enterprise domains the site has connected. Kept after a disconnect so their embeds keep rendering. */
     const EMBED_HOSTS_OPTION = 'jotform_embed_hosts';
@@ -22,15 +23,67 @@ class Jotform_Embed_Token_Store {
      * @return array{server: string, host: string, username: string, name: string, email?: string, connectedAt: int, needsReconnect: bool}|null
      */
     public static function getConnection() {
-        $connection = get_option(self::CONNECTION_OPTION);
-        if (!is_array($connection) || empty($connection['server']) || empty($connection['host'])) {
+        $record = self::readRecord();
+        if ($record === null) {
             return null;
         }
-        return $connection;
+
+        // Never include key material in account metadata used by editors or REST responses.
+        $record['needsReconnect'] = self::usableKey($record) === null;
+        unset($record['encryptedKey']);
+        return $record;
     }
 
-    public static function saveConnection(array $connection) {
-        update_option(self::CONNECTION_OPTION, $connection, false);
+    /** @return array{host: string, apiKey: string, connectionId: string}|WP_Error */
+    public static function getCredentials() {
+        // A concurrent account switch must never mix two reads of the option.
+        $record = self::readRecord();
+        if ($record === null) {
+            return new WP_Error('jotform_not_connected');
+        }
+        $apiKey = self::usableKey($record);
+        if ($apiKey === null) {
+            return new WP_Error('jotform_needs_reconnect');
+        }
+        return array(
+            'host' => $record['host'],
+            'apiKey' => $apiKey,
+            'connectionId' => hash('sha256', $record['encryptedKey']),
+        );
+    }
+
+    private static function readRecord() {
+        $record = get_option(self::CONNECTION_OPTION);
+        if (!is_array($record) || empty($record['server']) || empty($record['host'])
+            || !is_string($record['server']) || !is_string($record['host']) || !is_string($record['username'] ?? null)) {
+            return null;
+        }
+        return $record;
+    }
+
+    private static function usableKey(array $record) {
+        // The old standalone key cannot be reliably attributed to this account.
+        if (!empty($record['needsReconnect']) || !is_string($record['encryptedKey'] ?? null)) {
+            return null;
+        }
+        $apiKey = self::decrypt($record);
+        return is_string($apiKey) && $apiKey !== '' ? $apiKey : null;
+    }
+
+    public static function saveConnection(array $connection, $apiKey) {
+        $encrypted = self::encrypt($apiKey, $connection);
+        if ($encrypted === false) {
+            return false;
+        }
+
+        // A fresh nonce makes every successful connection a distinct option value.
+        $connection['encryptedKey'] = $encrypted;
+        if (!update_option(self::CONNECTION_OPTION, $connection, false)
+            || get_option(self::CONNECTION_OPTION) !== $connection) {
+            return false;
+        }
+        delete_option(self::API_KEY_OPTION);
+        return true;
     }
 
     /**
@@ -49,34 +102,23 @@ class Jotform_Embed_Token_Store {
         }
     }
 
-    public static function markNeedsReconnect() {
-        $connection = self::getConnection();
-        if ($connection !== null && empty($connection['needsReconnect'])) {
-            $connection['needsReconnect'] = true;
-            self::saveConnection($connection);
-        }
-    }
+    public static function markNeedsReconnect($connectionId) {
+        global $wpdb;
 
-    /**
-     * @return string|null Null when there's no usable key; the admin then reconnects.
-     */
-    public static function getApiKey() {
-        $stored = get_option(self::API_KEY_OPTION);
-        if (!is_string($stored) || $stored === '') {
-            return null;
+        $record = self::readRecord();
+        if (!is_string($record['encryptedKey'] ?? null) || hash('sha256', $record['encryptedKey']) !== $connectionId) {
+            return;
         }
 
-        $apiKey = self::decrypt($stored);
-        return is_string($apiKey) && $apiKey !== '' ? $apiKey : null;
-    }
-
-    public static function saveApiKey($apiKey) {
-        $encrypted = self::encrypt($apiKey);
-        if ($encrypted === false) {
-            return false;
-        }
-        update_option(self::API_KEY_OPTION, $encrypted, false);
-        return true;
+        // A late rejection must not overwrite a newer connection or undo a disconnect.
+        $previous = maybe_serialize($record);
+        $record['needsReconnect'] = true;
+        $wpdb->update(
+            $wpdb->options,
+            array('option_value' => maybe_serialize($record)),
+            array('option_name' => self::CONNECTION_OPTION, 'option_value' => $previous)
+        );
+        wp_cache_delete(self::CONNECTION_OPTION, 'options');
     }
 
     /** @return bool True only when both options are absent from this site's database. */
@@ -116,35 +158,37 @@ class Jotform_Embed_Token_Store {
         return (string) $remaining === '0';
     }
 
-    private static function key() {
-        return hash_hkdf('sha256', wp_salt('auth') . wp_salt('secure_auth'), SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'jotform-embed-api-key');
+    private static function key(array $record) {
+        // A ciphertext copied to a different account or host must fail authentication.
+        $context = implode("\0", array('jotform-embed-api-key', $record['server'], $record['host'], $record['username']));
+        return hash_hkdf('sha256', wp_salt('auth') . wp_salt('secure_auth'), SODIUM_CRYPTO_SECRETBOX_KEYBYTES, $context);
     }
 
-    private static function encrypt($plaintext) {
+    private static function encrypt($plaintext, array $connection) {
         try {
             $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-            $cipher = sodium_crypto_secretbox($plaintext, $nonce, self::key());
+            $cipher = sodium_crypto_secretbox($plaintext, $nonce, self::key($connection));
         } catch (Throwable $e) {
             return false;
         }
         return self::CIPHER_PREFIX . base64_encode($nonce . $cipher);
     }
 
-    private static function decrypt($stored) {
+    private static function decrypt(array $record) {
+        $stored = $record['encryptedKey'];
         if (strpos($stored, self::CIPHER_PREFIX) !== 0) {
             return false;
         }
 
-        $raw = base64_decode(substr($stored, strlen(self::CIPHER_PREFIX)), true);
-        if ($raw === false || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
-            return false;
-        }
-
         try {
+            $raw = base64_decode(substr($stored, strlen(self::CIPHER_PREFIX)), true);
+            if ($raw === false || strlen($raw) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) {
+                return false;
+            }
             return sodium_crypto_secretbox_open(
                 substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
                 substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES),
-                self::key()
+                self::key($record)
             );
         } catch (Throwable $e) {
             return false;

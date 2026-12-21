@@ -20,26 +20,18 @@ class Jotform_Embed_API_Client {
      * @return mixed|WP_Error The response "content", or a WP_Error with a jotform_* code.
      */
     public static function request($path, $query = array(), $method = 'GET') {
-        $connection = Jotform_Embed_Token_Store::getConnection();
-        if ($connection === null) {
-            return new WP_Error('jotform_not_connected');
+        $credentials = Jotform_Embed_Token_Store::getCredentials();
+        if (is_wp_error($credentials)) {
+            return $credentials;
         }
-        if (!empty($connection['needsReconnect'])) {
-            return new WP_Error('jotform_needs_reconnect');
-        }
-
-        $apiKey = Jotform_Embed_Token_Store::getApiKey();
-        if ($apiKey === null) {
-            Jotform_Embed_Token_Store::markNeedsReconnect();
-            return new WP_Error('jotform_needs_reconnect');
-        }
-
-        $response = self::send($connection['host'], $path, $apiKey, $query, $method);
+        $host = $credentials['host'];
+        $apiKey = $credentials['apiKey'];
+        $response = self::send($host, $path, $apiKey, $query, $method);
         if (is_wp_error($response)) {
             return $response;
         }
-        if (self::isRejected($response) && self::isKeyRevoked($connection['host'], $path, $apiKey)) {
-            Jotform_Embed_Token_Store::markNeedsReconnect();
+        if (self::isRejected($response) && self::isKeyRevoked($host, $path, $apiKey)) {
+            Jotform_Embed_Token_Store::markNeedsReconnect($credentials['connectionId']);
             return new WP_Error('jotform_needs_reconnect');
         }
         if (!self::isSuccess($response)) {
@@ -66,13 +58,12 @@ class Jotform_Embed_API_Client {
      * @return bool False when no account is connected.
      */
     public static function postWithoutResponse($path, $fields) {
-        $connection = Jotform_Embed_Token_Store::getConnection();
-        $apiKey = Jotform_Embed_Token_Store::getApiKey();
-        if ($connection === null || !empty($connection['needsReconnect']) || $apiKey === null) {
+        $credentials = Jotform_Embed_Token_Store::getCredentials();
+        if (is_wp_error($credentials)) {
             return false;
         }
 
-        self::postWithKeyWithoutResponse($connection['host'], $path, $apiKey, $fields);
+        self::postWithKeyWithoutResponse($credentials['host'], $path, $credentials['apiKey'], $fields);
         return true;
     }
 

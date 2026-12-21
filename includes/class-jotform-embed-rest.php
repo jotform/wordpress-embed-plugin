@@ -198,7 +198,8 @@ class Jotform_Embed_REST {
     }
 
     public static function getForm($request) {
-        $formId = (string) $request->get_param('form_id');
+        // Only the route parameter is constrained to digits by the route pattern.
+        $formId = $request->get_url_params()['form_id'];
         $form = Jotform_Embed_API_Client::request('/form/' . $formId);
         if (is_wp_error($form)) {
             return self::error($form->get_error_code());
