@@ -42,3 +42,24 @@ export const fetchForms = async ( endpoint, { offset, search } ) => {
 		nextOffset: nextOffset > offset ? nextOffset : null,
 	};
 };
+
+/**
+ * The site's current Jotform connection. The status printed with the editor goes stale when the connection changes
+ * in another tab or block.
+ *
+ * @param {{statusURL: string, nonce: string, nonceURL?: string}} endpoint
+ * @return {Promise<{connected: boolean, needsReconnect: boolean, createFormURL: string}>} Rejects when the site
+ *                                                                                         can't be reached.
+ */
+export const fetchConnectionStatus = async ( endpoint ) => {
+	const { body } = await restFetch(
+		endpoint.statusURL,
+		{},
+		endpoint,
+		__(
+			'Jotform couldn’t load your forms. Please try again.',
+			'embed-form'
+		)
+	);
+	return body;
+};

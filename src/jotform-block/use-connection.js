@@ -3,6 +3,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { getBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import { createConnectionPopup } from '../connect/popup';
+import { CONNECTION_CHANGE_EVENT } from '../connect/sign-in';
 import onEditorReturn from './on-editor-return';
 
 const settings = window.jotformBlockSettings || {};
@@ -170,7 +171,19 @@ export default function useConnection() {
 		listeners.add( setConnection );
 		setConnection( state );
 		if ( listeners.size === 1 ) {
-			stopRefreshing = onEditorReturn( refresh );
+			const stopReturnRefresh = onEditorReturn( refresh );
+			const refreshOnChange = () => refresh();
+			window.addEventListener( CONNECTION_CHANGE_EVENT, refreshOnChange );
+			stopRefreshing = () => {
+				stopReturnRefresh();
+				window.removeEventListener(
+					CONNECTION_CHANGE_EVENT,
+					refreshOnChange
+				);
+			};
+			refresh();
+		} else if ( ! state.checking ) {
+			// The Classic editor can connect or disconnect the site while blocks are open.
 			refresh();
 		}
 		return () => {

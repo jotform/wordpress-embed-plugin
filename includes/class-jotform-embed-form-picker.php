@@ -46,6 +46,7 @@ class Jotform_Embed_Form_Picker {
         return array(
             'formsURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/forms')),
             'eventURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/event')),
+            'statusURL' => esc_url_raw(rest_url(Jotform_Embed_REST::NAMESPACE_V1 . '/block/connection')),
             'nonce' => wp_create_nonce('wp_rest'),
             'nonceURL' => Jotform_Embed_Connection::nonceURL(),
             'connected' => $connection !== null && empty($connection['needsReconnect']),

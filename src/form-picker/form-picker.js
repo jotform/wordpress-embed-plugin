@@ -24,8 +24,8 @@ const LOAD_MORE_THRESHOLD = 200;
 /**
  * "Select a Form" dialog listing the connected Jotform account's forms.
  *
- * The picker only lists forms. Signing in belongs to the caller: when the site isn't connected the picker shows a
- * connect prompt and calls onConnect, and the caller calls loadForms() once the connection is saved.
+ * The picker only lists forms. Signing in belongs to the caller: when the first load finds the site disconnected,
+ * the picker closes and calls onConnect; later it shows a connect prompt whose button calls onConnect.
  */
 export class FormPicker {
 	/**
@@ -444,10 +444,12 @@ export class FormPicker {
 		this.signInIfDisconnected = false;
 		if ( error.code === NOT_CONNECTED || error.code === NEEDS_RECONNECT ) {
 			this.onDisconnected();
-			this.showConnect( { reconnect: error.code === NEEDS_RECONNECT } );
 			if ( signIn ) {
+				this.cancel();
 				this.onConnect();
+				return;
 			}
+			this.showConnect( { reconnect: error.code === NEEDS_RECONNECT } );
 			return;
 		}
 

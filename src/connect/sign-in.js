@@ -99,6 +99,12 @@ export const openSignIn = ( config, { onKey, onDenied, onClosed } ) => {
 	};
 };
 
+// The Classic picker and Gutenberg blocks are separate scripts on one page, each holding the site's connection.
+export const CONNECTION_CHANGE_EVENT = 'jotform-embed-connection-change';
+
+export const announceConnectionChange = () =>
+	window.dispatchEvent( new window.CustomEvent( CONNECTION_CHANGE_EVENT ) );
+
 /**
  * Saves the connection on the site.
  *
@@ -118,5 +124,6 @@ export const completeConnection = async ( config, data, placement ) => {
 		config,
 		config.i18n.failed
 	);
+	announceConnectionChange();
 	return body;
 };

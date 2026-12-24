@@ -1,6 +1,12 @@
 /* @jsxRuntime classic */
 import * as React from '@wordpress/element';
-import { Button, Modal, Notice, PanelBody } from '@wordpress/components';
+import {
+	Button,
+	Modal,
+	Notice,
+	PanelBody,
+	Spinner,
+} from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import JotformLogo from './jotform-logo';
 import accountStatus from '../assets/account-status.svg';
@@ -264,9 +270,21 @@ export function AccountPanel( { connection } ) {
 			title={ __( 'Jotform account', 'embed-form' ) }
 			initialOpen
 		>
-			{ connection.connected ? (
+			{ connection.checking && (
+				<p role="status">
+					<Spinner />
+					<span className="jotform-block-visually-hidden">
+						{ __(
+							'Checking your Jotform connection…',
+							'embed-form'
+						) }
+					</span>
+				</p>
+			) }
+			{ ! connection.checking && connection.connected && (
 				<ConnectedAccount connection={ connection } />
-			) : (
+			) }
+			{ ! connection.checking && ! connection.connected && (
 				<div className="jotform-block-connect jotform-block-connect--inspector">
 					<p className="jotform-block-connect__status">
 						<img
