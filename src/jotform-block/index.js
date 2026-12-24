@@ -279,10 +279,12 @@ export default function JotformBlock( {
 						{ checkingConnection && (
 							<p role="status">
 								<Spinner />
-								{ __(
-									'Checking your Jotform connection…',
-									'embed-form'
-								) }
+								<span className="jotform-block-visually-hidden">
+									{ __(
+										'Checking your Jotform connection…',
+										'embed-form'
+									) }
+								</span>
 							</p>
 						) }
 						{ loading && (
