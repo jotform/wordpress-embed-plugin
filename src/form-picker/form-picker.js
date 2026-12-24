@@ -24,8 +24,8 @@ const LOAD_MORE_THRESHOLD = 200;
 /**
  * "Select a Form" dialog listing the connected Jotform account's forms.
  *
- * The picker only lists forms. Signing in belongs to the caller: when the site isn't connected the picker shows a
- * connect prompt and calls onConnect, and the caller calls loadForms() once the connection is saved.
+ * The picker only lists forms. Signing in belongs to the caller: when the first load finds the site disconnected,
+ * the picker closes and calls onConnect; later it shows a connect prompt whose button calls onConnect.
  */
 export class FormPicker {
 	/**
@@ -52,6 +52,8 @@ export class FormPicker {
 		this.onDisconnected = onDisconnected;
 		this.createFormURL = createFormURL;
 		this.isOpen = false;
+		// Only the load right after the click that opened the picker may open Jotform's sign-in window.
+		this.signInIfDisconnected = false;
 		this.forms = [];
 		this.nextOffset = 0;
 		this.query = '';
@@ -130,6 +132,7 @@ export class FormPicker {
 
 	open() {
 		this.isOpen = true;
+		this.signInIfDisconnected = true;
 		window.addEventListener( 'focus', this.handleReturn );
 		this.modal.open();
 		track( this.endpoint, 'picker_opened' );
@@ -206,16 +209,16 @@ export class FormPicker {
 	}
 
 	/**
-	 * A message in place of the list, such as "Connecting…".
+	 * A spinner in place of the list, the same size as while the forms load.
 	 *
-	 * @param {string} message
+	 * @param {string} label What is loading, for screen readers.
 	 */
-	showMessage( message ) {
+	showLoading( label ) {
 		this.setStatus( '' );
+		const loading = element( 'div', 'jotform-embed-picker__loading' );
+		loading.append( createSpinner( { label } ) );
+		this.showContent( [ loading ], { listHeight: true } );
 		this.continueButton.disabled = true;
-		this.showContent( [
-			element( 'p', 'jotform-embed-picker__message', message ),
-		] );
 	}
 
 	/**
@@ -402,6 +405,7 @@ export class FormPicker {
 			return;
 		}
 		this.loading = false;
+		this.signInIfDisconnected = false;
 
 		this.forms = this.forms.concat( page.forms );
 		this.nextOffset = page.nextOffset;
@@ -436,8 +440,15 @@ export class FormPicker {
 	 * @param {boolean}                 isFirstPage False when the next page of an existing list failed.
 	 */
 	handleLoadError( error, isFirstPage ) {
+		const signIn = this.signInIfDisconnected && this.onConnect;
+		this.signInIfDisconnected = false;
 		if ( error.code === NOT_CONNECTED || error.code === NEEDS_RECONNECT ) {
 			this.onDisconnected();
+			if ( signIn ) {
+				this.cancel();
+				this.onConnect();
+				return;
+			}
 			this.showConnect( { reconnect: error.code === NEEDS_RECONNECT } );
 			return;
 		}

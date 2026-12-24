@@ -101,7 +101,10 @@ export default function JotformBlock( {
 		? form?.markup
 		: form?.transparentMarkup;
 	const markup = connection.connected ? connectedMarkup : savedPreview.markup;
-	const showConnectSetup = ! connection.connected && ! formId;
+	const checkingConnection = connection.checking && ! formId;
+	const showSetup = connection.connected && ! checkingConnection;
+	const showConnectSetup =
+		! connection.connected && ! formId && ! checkingConnection;
 	const formWidth = connection.connected ? form?.width : attributes.formWidth;
 	const isCustom = align === 'full';
 	const fitToForm = ! align;
@@ -196,7 +199,7 @@ export default function JotformBlock( {
 
 	return (
 		<>
-			{ connection.connected && (
+			{ showSetup && (
 				<BlockControls>
 					<Toolbar className="jotform-block-toolbar">
 						<Button onClick={ openPicker }>
@@ -273,6 +276,17 @@ export default function JotformBlock( {
 				) }
 				{ ! markup && ! showConnectSetup && (
 					<>
+						{ checkingConnection && (
+							<p role="status">
+								<Spinner />
+								<span className="jotform-block-visually-hidden">
+									{ __(
+										'Checking your Jotform connection…',
+										'embed-form'
+									) }
+								</span>
+							</p>
+						) }
 						{ loading && (
 							<p role="status">
 								<Spinner />
@@ -287,7 +301,7 @@ export default function JotformBlock( {
 								</Button>
 							</Notice>
 						) }
-						{ connection.connected && ! loading && (
+						{ showSetup && ! loading && (
 							<FormSetup
 								onSelectForm={ openPicker }
 								onLearnMore={ handleLearnMore }
@@ -297,7 +311,7 @@ export default function JotformBlock( {
 				) }
 			</div>
 			<InspectorControls>
-				{ connection.connected && (
+				{ showSetup && (
 					<BlockSettings
 						attributes={ attributes }
 						setAttributes={ setAttributes }

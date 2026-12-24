@@ -3,6 +3,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { getBlockType } from '@wordpress/blocks';
 import { __ } from '@wordpress/i18n';
 import { createConnectionPopup } from '../connect/popup';
+import { CONNECTION_CHANGE_EVENT } from '../connect/sign-in';
 import onEditorReturn from './on-editor-return';
 
 const settings = window.jotformBlockSettings || {};
@@ -13,6 +14,8 @@ let state = {
 	account: settings.connection?.account || null,
 	workspaceURL: settings.connection?.workspaceURL || '',
 	createFormURL: settings.connection?.createFormURL || '',
+	// The status printed with the editor can be stale by the time the first block mounts.
+	checking: Boolean( settings.statusURL ),
 	busy: false,
 	disconnecting: false,
 	message: '',
@@ -93,11 +96,16 @@ async function refresh( force = false ) {
 				account,
 				workspaceURL: status.workspaceURL || '',
 				createFormURL: status.createFormURL || '',
+				checking: false,
 			} );
 		}
 	} catch ( error ) {
 		if ( version === statusVersion && listeners.size ) {
-			update( { message: error.message, isError: true } );
+			update( {
+				message: error.message,
+				isError: true,
+				checking: false,
+			} );
 		}
 	}
 }
@@ -120,6 +128,7 @@ function connect() {
 					workspaceURL: '',
 					message: '',
 					isError: false,
+					checking: false,
 				} );
 				refresh( true );
 			},
@@ -151,7 +160,7 @@ async function disconnect() {
 			createFormURL: '',
 		} );
 	} finally {
-		update( { disconnecting: false } );
+		update( { disconnecting: false, checking: false } );
 	}
 }
 
@@ -162,7 +171,19 @@ export default function useConnection() {
 		listeners.add( setConnection );
 		setConnection( state );
 		if ( listeners.size === 1 ) {
-			stopRefreshing = onEditorReturn( refresh );
+			const stopReturnRefresh = onEditorReturn( refresh );
+			const refreshOnChange = () => refresh();
+			window.addEventListener( CONNECTION_CHANGE_EVENT, refreshOnChange );
+			stopRefreshing = () => {
+				stopReturnRefresh();
+				window.removeEventListener(
+					CONNECTION_CHANGE_EVENT,
+					refreshOnChange
+				);
+			};
+			refresh();
+		} else if ( ! state.checking ) {
+			// The Classic editor can connect or disconnect the site while blocks are open.
 			refresh();
 		}
 		return () => {
@@ -172,7 +193,11 @@ export default function useConnection() {
 				stopRefreshing();
 				popup?.destroy();
 				popup = undefined;
-				state = { ...state, busy: false };
+				state = {
+					...state,
+					busy: false,
+					checking: Boolean( settings.statusURL ),
+				};
 			}
 		};
 	}, [] );

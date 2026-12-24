@@ -1,14 +1,20 @@
 import './picker.css';
 
-import { openSignIn, completeConnection } from '../connect/sign-in';
+import {
+	openSignIn,
+	completeConnection,
+	announceConnectionChange,
+} from '../connect/sign-in';
 import { __ } from './i18n';
 import { FormPicker } from './form-picker';
+import { fetchConnectionStatus } from './api';
 import { shortcodeFor } from './format';
 
 const config = window.jotformEmbedFormPickerConfig;
 
 let picker = null;
 let signIn = null;
+let opening = false;
 // The editor whose button was clicked last; the sign-in window reports to it.
 let current = null;
 
@@ -82,6 +88,7 @@ const showPicker = () => {
 		onConnect: config.canConnect ? startSignIn : null,
 		onDisconnected: () => {
 			config.connected = false;
+			announceConnectionChange();
 		},
 		createFormURL: () => config.createFormURL,
 	} );
@@ -92,7 +99,7 @@ const showPicker = () => {
 function startSignIn() {
 	connect( {
 		onAuthorizing: () =>
-			showPicker().showMessage(
+			showPicker().showLoading(
 				__( 'Connecting your Jotform account…', 'embed-form' )
 			),
 		onConnected: () => {
@@ -121,11 +128,20 @@ window.jotformEmbedFormPicker = {
 	 * @param {(shortcode: string) => void} handlers.onSelect Receives the shortcode of the chosen form.
 	 * @param {() => void}                  handlers.onCancel Runs when the user leaves without a form.
 	 */
-	open( handlers ) {
-		if ( ! config || picker ) {
+	async open( handlers ) {
+		if ( ! config || picker || opening ) {
 			return;
 		}
 		current = handlers;
+		opening = true;
+		try {
+			const status = await fetchConnectionStatus( config );
+			config.connected = status.connected && ! status.needsReconnect;
+			config.createFormURL = status.createFormURL || '';
+		} catch {
+			// Fall back to the status printed with the editor.
+		}
+		opening = false;
 		if ( config.connected ) {
 			showPicker().loadForms();
 		} else if ( config.canConnect ) {
