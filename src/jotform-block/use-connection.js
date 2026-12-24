@@ -13,6 +13,8 @@ let state = {
 	account: settings.connection?.account || null,
 	workspaceURL: settings.connection?.workspaceURL || '',
 	createFormURL: settings.connection?.createFormURL || '',
+	// The status printed with the editor can be stale by the time the first block mounts.
+	checking: Boolean( settings.statusURL ),
 	busy: false,
 	disconnecting: false,
 	message: '',
@@ -93,11 +95,16 @@ async function refresh( force = false ) {
 				account,
 				workspaceURL: status.workspaceURL || '',
 				createFormURL: status.createFormURL || '',
+				checking: false,
 			} );
 		}
 	} catch ( error ) {
 		if ( version === statusVersion && listeners.size ) {
-			update( { message: error.message, isError: true } );
+			update( {
+				message: error.message,
+				isError: true,
+				checking: false,
+			} );
 		}
 	}
 }
@@ -120,6 +127,7 @@ function connect() {
 					workspaceURL: '',
 					message: '',
 					isError: false,
+					checking: false,
 				} );
 				refresh( true );
 			},
@@ -151,7 +159,7 @@ async function disconnect() {
 			createFormURL: '',
 		} );
 	} finally {
-		update( { disconnecting: false } );
+		update( { disconnecting: false, checking: false } );
 	}
 }
 
@@ -172,7 +180,11 @@ export default function useConnection() {
 				stopRefreshing();
 				popup?.destroy();
 				popup = undefined;
-				state = { ...state, busy: false };
+				state = {
+					...state,
+					busy: false,
+					checking: Boolean( settings.statusURL ),
+				};
 			}
 		};
 	}, [] );

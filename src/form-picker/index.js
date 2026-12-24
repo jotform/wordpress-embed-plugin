@@ -92,7 +92,7 @@ const showPicker = () => {
 function startSignIn() {
 	connect( {
 		onAuthorizing: () =>
-			showPicker().showMessage(
+			showPicker().showLoading(
 				__( 'Connecting your Jotform account…', 'embed-form' )
 			),
 		onConnected: () => {
